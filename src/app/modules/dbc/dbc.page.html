@@ -1,0 +1,23 @@
+<div *ngIf="!showCanParameterOfTechType" class="container">
+  <div class="dbc-page">
+    <div class="text-h1">Tech Types</div>
+    <div class="right-panel">
+      <cnh-input-search-container class="search">
+        <input [formControl]="searchValue" pInputText placeholder="Search by tech type..." type="text" />
+      </cnh-input-search-container>
+      <button (click)="importDBC()" class="right-panel__button" cnh-button iconLeft="download">Import DBC File</button>
+    </div>
+  </div>
+  <cpm-ag-grid-template
+    #DbcGridRef
+    [externalFilters]="externalFilters"
+    [gridConfig]="gridConfig"
+    [gridService]="dbcService.getDbcTechTypes"
+  >
+  </cpm-ag-grid-template>
+</div>
+<div *ngIf="showCanParameterOfTechType">
+  <p-breadcrumb [model]="items"></p-breadcrumb>
+  <cpm-dbc-can-parameters [techType]="selectedTechType"></cpm-dbc-can-parameters>
+</div>
+<cnh-toast key="DBC-parameters-msg" position="top-center"></cnh-toast>

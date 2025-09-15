@@ -1,0 +1,168 @@
+<div class="duty">
+  <div class="selection">
+    <cnh-panel-menu
+      #panelMenu
+      (selectedMenuItemChange)="onChangeDutyOption($event)"
+      [dataSource]="dutyOptions"
+    ></cnh-panel-menu>
+  </div>
+  <div class="content pl-5">
+    <ng-container *ngFor="let option of dutyOptions; let first = first">
+      <div *ngIf="selectedOption.value === 'profileSettings' && first" [formGroup]="form" class="profile-settings">
+        <div class="section-title cnh-heading-2">Default Settings</div>
+        <div class="text-body2-medium">Default Duty – <span class="text-body2-bold">Engine ON</span></div>
+        <cnh-inline-message
+          [showClose]="false"
+          class="message"
+          message="System will use Default Duty if none of the other defined duties and conditions in current profile are triggered."
+          status="info"
+        ></cnh-inline-message>
+        <div class="section-title cnh-heading-2">General Information</div>
+        <div class="text-body2-medium">Settings below will be applied for the whole profile.</div>
+        <ng-container *ngIf="readonlyMode; else longIdleThresholdSecInputRef">
+          <div class="form-field w-full">
+            <div class="cnh-heading-subtitle form-field__name">
+              Threshold for Long IDLE Time (sec)<span class="required-field">&nbsp;*</span>
+            </div>
+            <div class="cnh-body-2">{{ form.value.longIdleThresholdSec }}</div>
+          </div>
+        </ng-container>
+        <ng-template #longIdleThresholdSecInputRef>
+          <cnh-form-field class="form-field">
+            <label for="longIdleThresholdSec"
+              >Threshold for Long IDLE Time (sec)<span class="required-field">&nbsp;*</span></label
+            >
+            <cnh-input-number
+              (onInput)="updateLongIdleThresholdSec($event)"
+              [min]="0"
+              [useGrouping]="false"
+              alignText="left"
+              class="w-full"
+              formControlName="longIdleThresholdSec"
+              id="longIdleThresholdSec"
+              inputStyleClass="w-full"
+              placeholder="Enter long idle time"
+              styleClass="w-full"
+            ></cnh-input-number>
+            <cpm-field-errors [control]="form.get('longIdleThresholdSec')"></cpm-field-errors>
+          </cnh-form-field>
+        </ng-template>
+      </div>
+      <div [hidden]="selectedOption.value === 'profileSettings'">
+        <div
+          [class]="[this.readonlyMode ? 'duty-area-readonly' : 'duty-area']"
+          [hidden]="option.value !== selectedOption.value"
+        >
+          <cpm-empty-view
+            *ngIf="
+              form.value.duties?.length &&
+                (!form.value.duties[option.value] || !form.value.duties[option.value]?.length);
+              else dutyGrid
+            "
+            [actionText]="this.readonlyMode ? '' : 'Click the button below in order to add first one'"
+            class="pt-6"
+            imagePath="../../../../assets/svg/tool.svg"
+            labelText="There are no added duties yet"
+          >
+            <button (click)="showDutyDialog()" *ngIf="!readonlyMode" cnh-button iconLeft="plus">Add Duty</button>
+          </cpm-empty-view>
+          <ng-template #dutyGrid>
+            <button (click)="showDutyDialog()" *ngIf="!readonlyMode" class="mb-3" cnh-button iconLeft="plus">
+              Add Duty
+            </button>
+            <cpm-ag-grid-template
+              #dutyGrids
+              [gridConfig]="gridOptions"
+              [gridName]="option.value"
+              [rowData]="form.value.duties[option.value]"
+            ></cpm-ag-grid-template>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<ng-template #dutyDialogRef>
+  <cnh-dialog class="duty-form">
+    <div cnh-dialog-header>{{ editMode ? 'Edit Duty' : 'Add Duty' }}</div>
+    <div cnh-dialog-content>
+      <form [formGroup]="dutyForm" autocomplete="off">
+        <div class="flex-row justify-content-between">
+          <cnh-form-field class="form-field">
+            <label for="parameter-type">Parameter Type</label>
+            <p-dropdown
+              [options]="parameterTypes"
+              appendTo="body"
+              formControlName="source"
+              id="parameter-type"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select item"
+              styleClass="w-full"
+              (onChange)="setParameterOptions()"
+            ></p-dropdown>
+            <cpm-field-errors [control]="dutyForm.get('source')"></cpm-field-errors>
+          </cnh-form-field>
+        </div>
+        <div class="flex-row justify-content-between">
+          <cnh-form-field class="form-field">
+            <label for="parameter-name">Parameter Name</label>
+            <p-dropdown
+              [options]="parameterOptions"
+              appendTo="body"
+              formControlName="id"
+              id="parameter-name"
+              optionLabel="name"
+              optionValue="canId"
+              placeholder="Select item"
+              styleClass="w-full"
+            ></p-dropdown>
+            <cpm-field-errors [control]="dutyForm.get('id')"></cpm-field-errors>
+          </cnh-form-field>
+        </div>
+        <div class="line-form">
+          <cnh-form-field class="form-field">
+            <label for="condition">Condition</label>
+            <p-dropdown
+              [options]="conditionTypes"
+              appendTo="body"
+              formControlName="condition"
+              id="condition"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select item"
+              styleClass="w-full"
+            ></p-dropdown>
+            <cpm-field-errors [control]="dutyForm.get('condition')"></cpm-field-errors>
+          </cnh-form-field>
+          <cnh-form-field class="form-field">
+            <label for="value">Value</label>
+            <cnh-input-number
+              (onInput)="updateNumericField($event, 'value')"
+              [min]="0"
+              [useGrouping]="false"
+              alignText="left"
+              class="w-full"
+              formControlName="value"
+              id="value"
+              inputStyleClass="w-full"
+              placeholder="Enter value"
+            ></cnh-input-number>
+            <cpm-field-errors [control]="dutyForm.get('value')"></cpm-field-errors>
+          </cnh-form-field>
+        </div>
+      </form>
+    </div>
+    <div cnh-dialog-footer>
+      <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button (click)="addDuty()" cnh-button>{{ editMode ? 'Save Changes' : 'Add Duty' }}</button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<cnh-toast #dutyToastRef [baseZIndex]="2000" key="duty-toast" position="top-center">
+  <ng-template let-message pTemplate="footer">
+    <button (click)="undoDeletion(dutyToastRef, message.data)" class="cnh-toast-undo-button" cnh-button>Undo</button>
+  </ng-template>
+</cnh-toast>

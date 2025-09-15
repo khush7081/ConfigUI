@@ -1,0 +1,37 @@
+<div class="container">
+  <form [formGroup]="form" autocomplete="off" class="general-info-form">
+    <div class="sub-container">
+      <cnh-form-field class="form-field">
+        <label for="device-type">Software Type<span class="required-field">&nbsp;*</span></label>
+        <p-dropdown
+          id="software-type"
+          [options]="deviceTypes"
+          formControlName="deviceType"
+          styleClass="w-full"
+          ngDefaultControl
+        ></p-dropdown>
+        
+      </cnh-form-field>
+
+      <cnh-form-field class="interaction-panel__searchfilter">
+        <label for="some-multiselect">Configuration<span class="required-field">&nbsp;*</span></label>
+        <cnh-multiselect
+          styleClass="w-full"
+          placeholder="Select configuration..."
+          [options]="configurationIdList"
+          optionLabel="label"
+          optionValue="value"
+          [filter]="true"
+          filterPlaceHolder="Search Configuration"
+          selectedItemsLabel="{0} configuration selected"
+          [showHeader]="true"
+          [showToggleAll]="false"
+          appendTo="body"
+          formControlName="configuration"
+        >
+        </cnh-multiselect>
+         <cpm-field-errors [control]="form.get('configuration')"></cpm-field-errors>
+      </cnh-form-field>
+    </div>
+  </form>
+</div>

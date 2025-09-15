@@ -1,0 +1,23 @@
+<cnh-dialog class="review-metric-dialog">
+  <div cnh-dialog-header>Review Added Metric(s)</div>
+  <div class="cnh-body-2" cnh-dialog-content>
+    <cpm-empty-view
+      *ngIf="data.rowData?.length < 1; else reviewMetricGrid"
+      [actionText]="'Add parameters and metrics for each to review the result'"
+      class="empty-view"
+      imagePath="../../../../assets/svg/activity.svg"
+      labelText="Metric(s) not configured yet"
+    >
+    </cpm-empty-view>
+    <ng-template #reviewMetricGrid>
+      <cpm-ag-grid-template
+        [gridConfig]="gridConfig"
+        [rowData]="data.rowData"
+        class="params-grid"
+      ></cpm-ag-grid-template>
+    </ng-template>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+  </div>
+</cnh-dialog>

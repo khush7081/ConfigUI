@@ -1,0 +1,14 @@
+.icon-actions-container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0;
+  line-height: 30px;
+  ::ng-deep .button-icon-only {
+    margin-left: 6px !important;
+    color: var(--light--blue-800);
+    &:hover {
+      color: var(--light--blue-600);
+    }
+  }
+}

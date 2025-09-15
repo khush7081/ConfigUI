@@ -1,0 +1,110 @@
+<div class="main-container">
+  <div class="title">
+    <p-breadcrumb [model]="breadcrumbs" styleClass="mb-1"></p-breadcrumb>
+    <div [hidden]="isLoading" class="cnh-heading-1">
+      {{ readonlyMode ? 'View' : 'Edit' }} V{{ configurationData?.revision?.version }} of {{ this.routeParams.profile
+      === 'all' ? 'Profiles' : this.routeParams.profile === 'can' ? 'CAN Profile' : 'Duty Profile' }} For the {{
+      configurationData?.configuration?.name }} Configuration
+    </div>
+  </div>
+  <div *ngIf="isLoading" class="loader d-flex justify-content-center align-items-center">
+    <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+  </div>
+  <div class="edit-profile-form">
+    <form class="main-content">
+      <cpm-setup-profile
+        #profilesSetupRef
+        [form]="form"
+        [generalInfoForm]="generalInfoForm"
+        [canArtifactStatus]="configurationData?.artifacts?.can?.status || ''"
+        [hidden]="isLoading"
+        [isLoading]="isLoading"
+        [artifacts]="configurationData?.revision?.artifacts!"
+        [readonlyMode]="readonlyMode"
+        (profileStepperChanged)="onProfileStepperChanged($event)"
+      ></cpm-setup-profile>
+    </form>
+    <div *ngIf="saving" class="spinner">
+      <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+    </div>
+  </div>
+  <cpm-footer>
+    <div leftContainer>
+      <button
+        (click)="save('Draft', 'back')"
+        *ngIf="selectedProfiles.length !== 1 && profilesSetupRef.profilesStepper?.selectedIndex !== 0"
+        cnh-button
+        iconLeft="arrow-left"
+        priority="secondary"
+      >
+        Back
+      </button>
+    </div>
+    <div rightContainer>
+      <button (click)="onCancel()" class="footer-button" cnh-button priority="secondary">Cancel</button>
+      <button
+        (click)="save('Draft', 'edit')"
+        cnh-button
+        priority="secondary"
+        class="footer-button"
+        *ngIf="!readonlyMode"
+        [disabled]="saving"
+      >
+        Save and Close
+      </button>
+      <button
+        (click)="save('Active')"
+        *ngIf="isVisibleActivateButton"
+        class="footer-button"
+        cnh-button
+        [disabled]="saving"
+      >
+        Save and Activate
+      </button>
+      <button
+        (click)="save('Draft', 'proceed')"
+        class="footer-button"
+        *ngIf="
+          profilesSetupRef.profilesStepper &&
+          profilesSetupRef.profilesStepper?.selectedIndex !== profilesSetupRef.profilesStepper.steps.length - 1
+        "
+        cnh-button
+      >
+        Proceed
+      </button>
+    </div>
+  </cpm-footer>
+</div>
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" key="edit-profile-msg" position="top-center"> </cnh-toast>
+
+<ng-template #commentModalRef>
+  <cnh-dialog class="comment-modal">
+    <div cnh-dialog-header>Add Comment to Version Update</div>
+    <div cnh-dialog-content>
+      <div class="text-body1-medium mb-3">Please provide details of the latest version updates.</div>
+      <form [formGroup]="form" autocomplete="off">
+        <cnh-form-field class="w-full">
+          <label for="comment">Comment<span class="required-field">&nbsp;*</span></label>
+          <cnh-textarea-container>
+            <textarea
+              [autoResize]="false"
+              [maxlength]="300"
+              [rows]="4"
+              class="textarea"
+              formControlName="comment"
+              id="comment"
+              pInputTextarea
+              placeholder="Enter comment"
+            ></textarea>
+          </cnh-textarea-container>
+          <cpm-field-errors [control]="form.get('comment')"></cpm-field-errors>
+        </cnh-form-field>
+      </form>
+    </div>
+    <div cnh-dialog-footer>
+      <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button (click)="updateComment(form.value.comment)" cnh-button>Add Comment</button>
+    </div>
+  </cnh-dialog>
+</ng-template>

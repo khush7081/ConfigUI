@@ -1,0 +1,74 @@
+<cnh-dialog>
+  <div cnh-dialog-header>Import Data</div>
+  <div cnh-dialog-content>
+    <cpm-drag-and-drop-file
+      (fileUpload)="onFileUpload($event)"
+      *ngIf="!file"
+      [isMissing]="isFilesMissing"
+      format="xlsx"
+      [size]="10485760"
+    ></cpm-drag-and-drop-file>
+    <div *ngIf="file" class="file-container file-list">
+      <cpm-file-item (delete)="onDeleteFile()" [file]="file" iconSrc="./assets/svg/{{ uploadFileIcon }}.svg">
+        <div class="success">
+          <cnh-inline-message
+            *ngIf="successMessage !== ''"
+            status="success"
+            mode="one-line"
+            showClose="false"
+            message="{{ successMessage }} were
+          successfully identified."
+          ></cnh-inline-message>
+        </div>
+        <div *ngIf="errorRecrodCount > 0">
+          <cnh-inline-message
+            status="error"
+            mode="multi-line"
+            showClose="false"
+            title="Validation Errors"
+            message="
+            {{ errorRecrodCount }} of Records in uploaded
+            file have an error. In order to import them into the system you
+            need to fix errors and try again. You still can continue with
+            import but records with errors would be skipped.
+          "
+            primaryLabel="View Details"
+            (primaryAction)="showValidationErrorsDialog()"
+          ></cnh-inline-message>
+        </div>
+      </cpm-file-item>
+    </div>
+    <div *ngIf="isLoading" class="spinner">
+      <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+    </div>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="importData()" cnh-button priority="primary" [disabled]="isLoading">Import Data</button>
+  </div>
+</cnh-dialog>
+
+<ng-template #validationErrorsDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>Validation Errors</div>
+    <div cnh-dialog-content>
+      <cpm-ag-grid-template
+        #validationErrorGrid
+        [gridConfig]="gridConfig"
+        [rowData]="validationErrors"
+        class="validation-grid"
+      ></cpm-ag-grid-template>
+    </div>
+    <div cnh-dialog-footer>
+      <button
+        [disabled]="validationErrors"
+        (click)="ExportToCSV()"
+        cnh-button
+        priority="primary"
+        [disabled]="isLoading"
+      >
+        Export
+      </button>
+    </div>
+  </cnh-dialog>
+</ng-template>

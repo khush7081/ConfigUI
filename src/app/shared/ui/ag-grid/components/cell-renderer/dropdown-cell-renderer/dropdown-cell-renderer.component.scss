@@ -1,0 +1,34 @@
+.dropdown-cell-renderer {
+  display: block;
+  height: 100%;
+  width: 100%;
+  ::ng-deep .p-inputwrapper {
+    display: block;
+    height: 100%;
+    .p-dropdown {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      .p-inputtext {
+        padding-left: 11px;
+        font-size: 13px;
+      }
+      .panel-options {
+        .p-dropdown-item {
+          height: 40px;
+          padding: 0 16px;
+        }
+      }
+    }
+  }
+}
+.disabled-view {
+  pointer-events: none;
+  ::ng-deep .p-dropdown-trigger-icon {
+    display: none;
+  }
+}

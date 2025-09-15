@@ -1,0 +1,21 @@
+.container{
+  height: 95% !important;
+}
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 90px);
+  padding: 24px 32px 32px;
+}
+.dbc-page {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  .right-panel {
+    display: flex;
+    &__button {
+      margin-left: 24px;
+    }
+  }
+}
+

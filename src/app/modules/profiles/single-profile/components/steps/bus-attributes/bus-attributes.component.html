@@ -1,0 +1,26 @@
+<div class="bus-attributes flex-column align-items-center">
+  <div class="col-7">
+    <ng-container *ngFor="let rowData of busAttributesData; let i = index">
+      <cnh-fieldset [legend]="'CAN ' + i" [toggleable]="true" styleClass="bus-fieldset">
+        <cpm-ag-grid-template
+          (cellValueChanged)="updateFormValue($event, i)"
+          (virtualRowRemoved)="updateFormValue($event, i)"
+          [gridConfig]="gridConfig"
+          [rowData]="rowData"
+          class="bus-attributes-grid"
+        ></cpm-ag-grid-template>
+      </cnh-fieldset>
+    </ng-container>
+    <div *ngIf="!readonlyMode" class="divider"></div>
+    <button
+      (click)="addNewCan()"
+      *ngIf="busAttributesData.length < 4 && !readonlyMode"
+      cnh-button
+      iconLeft="plus"
+      priority="secondary"
+      class="add-can-btn"
+    >
+      Add New CAN
+    </button>
+  </div>
+</div>

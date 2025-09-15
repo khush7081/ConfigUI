@@ -1,0 +1,30 @@
+<cnh-dialog>
+  <div cnh-dialog-header>Import Data</div>
+  <form [formGroup]="form" autocomplete="off" class="import-dbc-form" cnh-dialog-content>
+    <cpm-drag-and-drop-file
+      (fileUpload)="onFileUpload($event)"
+      *ngIf="!form.value.file"
+      [isMissing]="form.controls.file.touched && form.controls.file.invalid"
+      format="dbc"
+    ></cpm-drag-and-drop-file>
+    <div *ngIf="form.value.file" class="file-container">
+      <cpm-file-item (delete)="onDeleteFile()" [file]="form.value.file" iconSrc="./assets/svg/DBC.svg"></cpm-file-item>
+    </div>
+    <cnh-form-field class="form-field">
+      <label for="tech-type">Associated Tech Type<span class="required-field">&nbsp;*</span></label>
+      <input
+        class="w-full"
+        formControlName="techType"
+        id="tech-type"
+        pInputText
+        placeholder="Enter tech type"
+        type="text"
+      />
+      <cpm-field-errors [control]="form.get('techType')"></cpm-field-errors>
+    </cnh-form-field>
+  </form>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="importData()" cnh-button priority="primary" [disabled]="isLoading">Import Data</button>
+  </div>
+</cnh-dialog>

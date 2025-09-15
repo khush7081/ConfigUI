@@ -1,0 +1,142 @@
+<cnh-tab-group
+  (onChange)="onCanProfileTabChange($event)"
+  [activeIndex]="activeTabIndex"
+  styleClass="parameters-step-tabs"
+>
+  <cnh-tab *ngFor="let tab of tabs" [header]="tab.header" [disabled]="tab.disabled === true"></cnh-tab>
+</cnh-tab-group>
+
+<div *ngIf="activeTabIndex !== 3" class="parameter-grid">
+  <cpm-empty-view
+    *ngIf="!form.value[currentParams.type].length; else paramsGrid"
+    [actionText]="readonlyMode ? '' : 'Click the button below in order to add first one'"
+    class="pt-6"
+    imagePath="../../../../assets/svg/sliders.svg"
+    [labelText]="emptyViewLabel"
+  >
+    <ng-container *ngIf="!readonlyMode">
+      <button
+        (click)="openEditParameterDialog()"
+        *ngIf="activeTabIndex === 2; else splitButton"
+        cnh-button
+        iconLeft="plus"
+      >
+        Create Parameter
+      </button>
+      <ng-template #splitButton>
+        <cpm-split-button
+          (leftButtonClick)="openParamsModal()"
+          [model]="paramsMenuItems"
+          label="Add Parameter(s)"
+        ></cpm-split-button>
+      </ng-template>
+    </ng-container>
+  </cpm-empty-view>
+  <ng-template #paramsGrid>
+    <div *ngIf="!readonlyMode" class="mb-3">
+      <button
+        (click)="openEditParameterDialog()"
+        *ngIf="activeTabIndex === 2; else splitButton"
+        cnh-button
+        iconLeft="plus"
+      >
+        Create Parameter
+      </button>
+      <ng-template #splitButton>
+        <cpm-split-button
+          (leftButtonClick)="openParamsModal()"
+          [model]="paramsMenuItems"
+          label="Add Parameter(s)"
+        ></cpm-split-button>
+      </ng-template>
+    </div>
+    <div [class]="{ 'params-grid': true, 'params-grid-readonly': readonlyMode }">
+      <cpm-ag-grid-template
+        #canParamGrid
+        *ngIf="activeTabIndex === 0"
+        [gridConfig]="canParamsGridConfig"
+        [rowData]="form.value.canParameters"
+      ></cpm-ag-grid-template>
+      <cpm-ag-grid-template
+        *ngIf="activeTabIndex === 1"
+        [gridConfig]="signalParamsGridConfig"
+        [rowData]="form.value.signalParameters"
+      ></cpm-ag-grid-template>
+      <cpm-ag-grid-template
+        *ngIf="activeTabIndex === 2"
+        [gridConfig]="complexParamsGridConfig"
+        [rowData]="form.value.complexParameters"
+      ></cpm-ag-grid-template>
+    </div>
+  </ng-template>
+</div>
+
+<cpm-bus-attributes *ngIf="activeTabIndex === 3" [form]="form" [readonlyMode]="readonlyMode"></cpm-bus-attributes>
+
+<ng-template #editParameterDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>{{ parameterDialogHeader }}</div>
+    <div cnh-dialog-content>
+      <cpm-can-parameter-form
+        #parameterForm
+        *ngIf="activeTabIndex === 0"
+        (formUpdated)="updateParameterData($event)"
+        [modal]="true"
+        [parameter]="parameter"
+        [deviceType]="deviceType"
+        [allowEditUserVisible]="allowEditUserVisible"
+      ></cpm-can-parameter-form>
+      <cpm-signal-parameter-form
+        #parameterForm
+        (formUpdated)="updateParameterData($event)"
+        *ngIf="activeTabIndex === 1"
+        [modal]="true"
+        [parameter]="parameter"
+        [deviceType]="deviceType"
+      ></cpm-signal-parameter-form>
+      <cpm-complex-parameter-form
+        #parameterForm
+        (formUpdated)="updateParameterData($event)"
+        *ngIf="activeTabIndex === 2"
+        [canParameters]="form.value.canParameters"
+        [signalParameters]="form.value.signalParameters"
+        [modal]="true"
+        [parameter]="parameter"
+      ></cpm-complex-parameter-form>
+    </div>
+    <div cnh-dialog-footer>
+      <button (click)="closeEditParamModal()" cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button (click)="editParamMode ? editParameter() : createParameter()" cnh-button [disabled]="isLoading">
+        {{ editParamMode ? 'Save Changes' : 'Create ' + currentParams!.name + ' Parameter' }}
+      </button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<ng-template #removeLinkedDutyDialogRef>
+  <cnh-dialog class="remove-confirm-dialog">
+    <div cnh-dialog-header>Remove {{ removedParameter?.name }}</div>
+    <div class="cnh-body-2" cnh-dialog-content>
+      <div>
+        <div>This {{ currentParams.name }} parameter has linkage to the Duty profile. This action:</div>
+        <ul>
+          <li>will remove this parameter from the CAN Profile</li>
+          <li>will remove duty linked with this CAN Parameter in Duty Profile</li>
+        </ul>
+        <div>
+          Are you sure you want to remove
+          <span class="text-body2-bold">{{ removedParameter?.name }}</span> from this CAN Profile?
+        </div>
+      </div>
+    </div>
+    <div cnh-dialog-footer>
+      <div class="cancel-button">
+        <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      </div>
+      <button (click)="goToDuty()" cnh-button cnh-dialog-close priority="secondary">Go to Duty Profile</button>
+      <button (click)="onConfirmRemoveLinkedParam()" cnh-button>Yes, I Confirm</button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<cnh-toast #parameterToastRef [baseZIndex]="2000" key="parameter-toast" position="top-center"> </cnh-toast>

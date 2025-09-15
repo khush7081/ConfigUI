@@ -1,0 +1,97 @@
+<div class="container">
+  <form [formGroup]="form" autocomplete="off" class="general-info-form">
+    <div class="text-body2-medium">
+      {{ form.value.parameters.length }} {{ type === 'SIGNAL' ? 'Super Signal' : type }} Parameters were identified from
+      uploaded files. You can proceed and work on a template for these records or cancel to close.
+    </div>
+
+    <div class="template-type-box-container">
+      <div class="template-type-box">
+        <p-radioButton
+          (onClick)="importTypeChange()"
+          formControlName="importType"
+          label="Create new template"
+          value="new"
+        ></p-radioButton>
+      </div>
+      <div class="template-type-box">
+        <p-radioButton
+          (onClick)="importTypeChange()"
+          formControlName="importType"
+          label="Add records to existing template"
+          value="add"
+        ></p-radioButton>
+      </div>
+    </div>
+
+    <div *ngIf="form.value.importType === 'new'" class="new-import-container">
+      <cnh-form-field>
+        <label for="templateName" class="text-body2-medium"> Template Name<span class="required-field">*</span> </label>
+        <div class="col">
+          <input
+            class="w-full"
+            formControlName="templateName"
+            id="templateName"
+            pInputText
+            placeholder="Enter template name"
+            type="text"
+          />
+        </div>
+      </cnh-form-field>
+      <cnh-form-field>
+        <label for="templateDescription" class="text-body2-medium">Description</label>
+        <div class="col">
+          <input
+            class="w-full"
+            formControlName="templateDescription"
+            id="templateDescription"
+            pInputText
+            placeholder="Enter template description"
+            type="text"
+          />
+        </div>
+      </cnh-form-field>
+    </div>
+
+    <div *ngIf="form.value.importType === 'add'" class="new-import-container">
+      <cnh-form-field class="template-name">
+        <label class="text-body2-medium" for="template"> Template Name<span class="required-field">*</span> </label>
+        <p-dropdown
+          [options]="templateNameOptions"
+          formControlName="template"
+          id="template"
+          placeholder="Select template..."
+          styleClass="w-full"
+        ></p-dropdown>
+      </cnh-form-field>
+    </div>
+
+    <div>
+      <div class="text-body2-medium can-param-import-header">
+        <label class="cnh-heading-3">
+          {{ type === 'SIGNAL' ? 'Super Signal' : type }} Parameters ({{ selectedParameters.length }})</label
+        >
+        <cnh-icon
+          class="can-param-import-icon"
+          name="info"
+          pTooltip="List of records from uploaded file"
+          size="sm"
+        ></cnh-icon>
+      </div>
+      <cpm-ag-grid-template
+        (selectionChanged)="onSelectionChanged($event)"
+        [gridConfig]="canGridConfig"
+        [rowData]="form.value.parameters"
+        *ngIf="type === 'CAN'"
+        class="can-param-import-grid"
+      ></cpm-ag-grid-template>
+      <cpm-ag-grid-template
+        (selectionChanged)="onSelectionChanged($event)"
+        [gridConfig]="signalParamsGridConfig"
+        [rowData]="form.value.parameters"
+        *ngIf="type === 'SIGNAL'"
+        class="can-param-import-grid"
+      ></cpm-ag-grid-template>
+    </div>
+  </form>
+</div>

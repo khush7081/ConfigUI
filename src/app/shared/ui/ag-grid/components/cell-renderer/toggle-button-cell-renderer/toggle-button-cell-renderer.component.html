@@ -1,0 +1,16 @@
+<div class="toggle-button-cell-renderer">
+  <button
+    (click)="onClickPrimary($event)"
+    *ngIf="isPrimaryButtonVisible; else secondaryBtn"
+    cnh-button
+    priority="primary"
+    size="sm"
+  >
+    {{ primaryButton.label }}
+  </button>
+  <ng-template #secondaryBtn>
+    <button (click)="onClickSecondary($event)" cnh-button priority="secondary" size="sm">
+      {{ secondaryButton.label }}
+    </button>
+  </ng-template>
+</div>

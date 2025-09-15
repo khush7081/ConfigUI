@@ -1,0 +1,73 @@
+.file-container {
+  padding: 16px;
+  border: 1px solid var(--grey-200);
+  border-radius: 4px;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.form-field {
+  margin-top: 24px;
+  width: 50%;
+}
+.spinner {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.validation-grid {
+  height: 300px;
+}
+
+.footer-message {
+  padding-top: 0;
+  padding-bottom: 20px;
+}
+
+.grid-padding {
+  padding-bottom: 20px;
+}
+
+.label-align{
+  align-self: center
+}
+
+.form-body{
+  display: flex; 
+  flex-direction: column; 
+  gap: 15px;
+  margin-top: -20px;
+}
+
+.file-area {
+  display: flex;
+  align-items: center;
+  gap: 32px;       
+  margin-bottom: 16px; 
+}
+
+.file-area label {
+  min-width: 150px;
+  font-weight: 500;
+  text-align: center;
+}
+
+::ng-deep.custom-drop-area .drop-area {
+  min-height: 150px !important;
+  width: 500px;
+}
+
+.padding-top-class {
+  padding-top: 16px; 
+}

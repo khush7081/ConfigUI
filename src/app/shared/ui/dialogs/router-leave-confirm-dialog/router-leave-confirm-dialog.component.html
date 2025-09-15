@@ -1,0 +1,8 @@
+<cnh-dialog>
+  <div cnh-dialog-header>{{ data.header }}</div>
+  <div class="cnh-body-2" cnh-dialog-content [innerHTML]="data.message"></div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">{{ data.rejectLabel || 'Cancel' }}</button>
+    <button (click)="dialogRef.close(true)" cnh-button>{{ data.acceptLabel || 'Continue' }}</button>
+  </div>
+</cnh-dialog>

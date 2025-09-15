@@ -1,0 +1,14 @@
+.main-container {
+  padding: 0;
+  height: calc(100% - 128px);
+  .title-section {
+    padding: 24px 32px 0;
+  }
+  .main-content {
+    padding-top: 24px;
+  }
+}
+.footer-button {
+  display: inline-block;
+  margin-left: 24px;
+}

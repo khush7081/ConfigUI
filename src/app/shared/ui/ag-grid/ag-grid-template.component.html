@@ -1,0 +1,22 @@
+<ag-grid-angular
+  (gridReady)="onGridReady($event)"
+  (cellValueChanged)="cellValueChanged.emit($event)"
+  (virtualRowRemoved)="virtualRowRemoved.emit($event)"
+  (selectionChanged)="selectionChanged.emit($event)"
+  [gridOptions]="gridOptions"
+  [rowData]="rowData"
+  [cacheBlockSize]="itemsPerPage"
+  [paginationPageSize]="itemsPerPage"
+  (rowDataChanged)="sizeColumnsToFit()"
+  class="ag-theme-alpine"
+>
+</ag-grid-angular>
+<div *ngIf="gridOptions.pagination" class="field field-dropdown-sm per-page-control">
+  <p-dropdown
+    (onChange)="updatePageSize($event)"
+    [(ngModel)]="itemsPerPage"
+    [options]="perPageOptions"
+    panelStyleClass="per-page-expand-top"
+  ></p-dropdown>
+  <span class="per-page-control__label">Items per page</span>
+</div>

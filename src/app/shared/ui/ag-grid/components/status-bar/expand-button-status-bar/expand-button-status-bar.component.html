@@ -1,0 +1,17 @@
+<div *ngIf="isStatusBarVisible" class="expand-button-status-panel">
+  <button
+    (click)="showMore($event)"
+    cnh-button
+    iconLeft="arrow-down"
+    priority="transparent"
+    size="sm"
+    *ngIf="isShowMoreBtnVisible; else showLessBtn"
+  >
+    Show More
+  </button>
+  <ng-template #showLessBtn>
+    <button (click)="showLess($event)" cnh-button iconLeft="arrow-up" priority="transparent" size="sm">
+      Show Less
+    </button>
+  </ng-template>
+</div>

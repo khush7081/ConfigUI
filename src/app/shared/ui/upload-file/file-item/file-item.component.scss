@@ -1,0 +1,24 @@
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  .left-file-detail{
+    display: flex;
+    align-items: center;
+    .name {
+      margin-left: 4px;
+      color: var(--grey-900);
+    }
+  }
+  .right-file-detail{
+    display: flex;
+    align-items: center;
+    .size {
+      color: var(--grey-500);
+    }
+    .delete-button {
+      margin-left: 12px;
+      cursor: pointer;
+      color: var(--grey-800);
+    }
+  }
+}

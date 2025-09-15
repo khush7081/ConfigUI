@@ -1,0 +1,130 @@
+<cnh-dialog>
+  <div cnh-dialog-header>View {{ profile.name }} Configuration Data</div>
+
+  <div cnh-dialog-content>
+    <cnh-steps #stepsRef>
+      <!-- BEGIN general information -->
+      <cnh-step label="General Information">
+        <div class="d-flex mb-4">
+          <div class="mb-2 text-block">
+            <div class="cnh-heading-subtitle mb-2">Configuration Name</div>
+            <div class="cnh-body-2">{{ profile.name }}</div>
+          </div>
+          <div>
+            <div class="cnh-heading-subtitle mb-2">Software Type</div>
+            <div class="cnh-body-2">{{ deviceType }}</div>
+          </div>
+        </div>
+        <div class="d-flex mb-4">
+          <div class="detail-block">
+            <div class="cnh-heading-subtitle mb-2">Description</div>
+            <div class="cnh-body-2">{{ profile.description || '—' }}</div>
+          </div>
+        </div>
+        <div class="d-flex mb-2" *ngIf="isPCMXOrPCMRDevice">
+          <div class="detail-block">
+            <div class="cnh-heading-subtitle mb-2">Minimum Device Software version</div>
+            <div class="cnh-body-2">{{ profile.minSoftwareVersion || '—' }}</div>
+          </div>
+        </div>
+        <div class="d-flex mb-4" *ngIf="!isPCMXOrPCMRDevice">
+          <div class="detail-block">
+            <div class="cnh-heading-subtitle mb-2">Fault Catalog</div>
+            <div class="cnh-body-2">{{ profile.faultCatalog || '—' }}</div>
+          </div>
+        </div>
+      </cnh-step>
+      <!-- END general information -->
+
+      <!-- BEGIN tech types -->
+      <cnh-step label="Select Product Items">
+        <div class="header-group">
+          <div class="view-profile-form header-group__tab">
+            <label class="text-body-bold">Search By:</label>
+            <label class="text-subtitle">Tech Type</label>
+            <p-inputSwitch
+              [ngModelOptions]="{ standalone: true }"
+              id="product-type"
+              *ngIf="isPCMXOrPCMRDevice"
+              [disabled]="true"
+              [(ngModel)]="searchBy"
+            ></p-inputSwitch>
+            <label class="text-subtitle" *ngIf="isPCMXOrPCMRDevice">VIN</label>
+          </div>
+
+          <div class="header-group__button">
+            <cnh-input-search-container class="input-search-container">
+              <input [disabled]="true" pInputText [placeholder]="inputSearchPlaceHolder" type="text" />
+            </cnh-input-search-container>
+
+            <button cnh-button priority="secondary" [disabled]="true">Search</button>
+
+            <button
+              cnh-button
+              priority="secondary"
+              iconLeft="download"
+              [disabled]="true"
+              appFeatureToggle
+              [featureName]="'PRODUCTTYPES'"
+              [type]="'IMPORT'"
+            >
+              Import Data
+            </button>
+
+            <button
+              *ngIf="assignmentEntitiesForm.value.assignmentEntities.length"
+              cnh-button
+              type="button"
+              priority="transparent"
+              class="pl-4"
+              [disabled]="generalInformationForm.value.isUniversal"
+            >
+              {{ assignmentEntitiesForm.value.assignmentEntities.length }}
+              {{ assignmentEntitiesForm.value.assignmentEntities.length > 1 ? ' Items' : 'Item' }} Selected
+            </button>
+          </div>
+
+          <div class="divider-block">
+            <div class="divider"></div>
+            <cpm-product-item
+              [form]="assignmentEntitiesForm"
+              [deviceType]="profile.deviceType"
+              [action]="action"
+            ></cpm-product-item>
+          </div>
+        </div>
+      </cnh-step>
+      <!-- END tech types -->
+
+      <!-- BEGIN select profiles -->
+      <cnh-step label="Select Profiles">
+        <div class="selected-profiles">
+          <div class="selected-profiles__hint text-body1">Selected profiles for setup.</div>
+          <div class="selected-profiles__profiles">
+            <cpm-profile-type
+              *ngFor="let profileName of profile?.profiles"
+              [checked]="isProfileChecked(profileName)"
+              [icon]="getProfileIcon(profileName)"
+              disabled
+            >
+              {{ profileName }}
+            </cpm-profile-type>
+          </div>
+        </div>
+      </cnh-step>
+      <!-- END select profiles -->
+    </cnh-steps>
+  </div>
+  <div *ngIf="loading" class="spinner">
+    <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+  </div>
+  <div cnh-dialog-footer>
+    <div *ngIf="stepsRef.selectedIndex > 0" class="back-button">
+      <button cnh-button priority="secondary" (click)="stepsRef.previous()">Back</button>
+    </div>
+
+    <button *ngIf="stepsRef.selectedIndex < 2" cnh-button priority="secondary" cnh-dialog-close>Cancel</button>
+    <button *ngIf="stepsRef.selectedIndex === 2" cnh-button priority="primary" cnh-dialog-close>Ok</button>
+    <button *ngIf="stepsRef.selectedIndex !== 2" cnh-button priority="primary" (click)="stepsRef.next()">Next</button>
+  </div>
+</cnh-dialog>

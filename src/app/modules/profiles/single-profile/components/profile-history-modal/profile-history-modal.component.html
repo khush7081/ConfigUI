@@ -1,0 +1,16 @@
+<cnh-dialog>
+  <div cnh-dialog-header>Configuration {{ data.profile.name }} Audit History</div>
+
+  <div cnh-dialog-content>
+    <cpm-ag-grid-template
+      id="profileHistoryGrid"
+      [serviceParam]="data.profile.id"
+      [gridConfig]="gridConfig"
+      [gridService]="profilesService.getConfigurationHistory"
+    >
+    </cpm-ag-grid-template>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button priority="secondary" cnh-dialog-close>Close</button>
+  </div>
+</cnh-dialog>

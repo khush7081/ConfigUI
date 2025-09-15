@@ -1,0 +1,60 @@
+.file-container {
+  padding: 16px;
+  border: 1px solid var(--grey-200);
+  border-radius: 4px;
+}
+
+.spinner {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.fileover {
+  animation: shake 1s;
+  animation-iteration-count: infinite;
+}
+.file-list {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--grey-200);
+  border-radius: 4px;
+  .success {
+    margin: 12px 0;
+    background: #e8f5e9;
+  }
+  .error {
+    color: rgb(138, 11, 11);
+    display: flex;
+    align-items: flex-start;
+    padding: 16px 12px 16px 16px;
+    gap: 12px;
+    margin-top: 15px;
+    width: 100%;
+    min-height: 144px;
+    background: #f6e7e6;
+    border-left: 4px solid #c56863;
+    border-radius: 4px;
+    flex: none;
+    order: 1;
+    align-self: stretch;
+    flex-grow: 0;
+    flex-direction: column;
+    .error-header{
+      display: flex;
+      gap: 12px;
+    }
+    label {
+      color: rgb(138, 11, 11);
+    }
+  }
+}
+
+.validation-grid{
+  height: 300px;
+}

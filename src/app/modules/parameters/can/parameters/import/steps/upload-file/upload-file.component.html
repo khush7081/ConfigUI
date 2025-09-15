@@ -1,0 +1,71 @@
+<form [formGroup]="form" autocomplete="off" class="general-info-form">
+  <div *ngIf="displayFileUpload">
+    <cpm-drag-and-drop-file
+      #dragAndDropFileRef
+      (fileUpload)="onFileDropped($event)"
+      [size]="size"
+      format="xlsx"
+      [type]="fileType"
+    ></cpm-drag-and-drop-file>
+  </div>
+
+  <div *ngIf="!displayFileUpload" class="file-list">
+    <ng-container *ngFor="let file of files; let i = index">
+      <cpm-file-item (delete)="deleteFile(i)" [file]="file" iconSrc="./assets/svg/CSV.svg">
+        <div class="success">
+          <cnh-inline-message
+            *ngIf="form.value.parameters.length > 0"
+            status="success"
+            mode="one-line"
+            showClose="false"
+            message="{{ form.value.parameters.length }} {{ type }} Parameters were
+          successfully identified."
+          ></cnh-inline-message>
+        </div>
+        <div *ngIf="errorRecrodCount > 0 && form.value.parameters.length > 0">
+          <cnh-inline-message
+            status="error"
+            mode="multi-line"
+            showClose="false"
+            title="Validation Errors"
+            message="
+          {{ errorRecrodCount }} of Records in uploaded
+            file have an error. In order to import them into the system you
+            need to fix errors and try again. You still can continue with
+            import but parameters with errors would be skipped.
+          "
+            primaryLabel="View Details"
+            (primaryAction)="showValidationErrorsDialog()"
+          ></cnh-inline-message>
+        </div>
+        <div *ngIf="errorRecrodCount > 0 && form.value.parameters.length === 0">
+          <cnh-inline-message
+            status="error"
+            mode="multi-line"
+            showClose="false"
+            title="Validation Errors"
+            message="All of parameters in uploaded file have an error.
+            In order to import them into the system you need to fix errors and try again."
+            primaryLabel="View Details"
+            (primaryAction)="showValidationErrorsDialog()"
+          ></cnh-inline-message>
+        </div>
+      </cpm-file-item>
+    </ng-container>
+  </div>
+</form>
+
+<ng-template #validationErrorsDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>Validation Errors</div>
+    <div cnh-dialog-content>
+      <cpm-ag-grid-template
+        [gridConfig]="gridConfig"
+        [rowData]="form.value.validationErrors"
+        class="validation-grid"
+      ></cpm-ag-grid-template>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" key="upload-file-msg" position="top-center"> </cnh-toast>

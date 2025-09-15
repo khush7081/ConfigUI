@@ -1,0 +1,11 @@
+<ng-container *ngIf="auth.isAuthenticated$ | async">
+  <cnh-header
+    [navItems]="navLinks"
+    [userName]="user?.name! | titlecase"
+    [userImgSrc]="user?.picture || ''"
+    [userPanelItems]="userPanelItems"
+    appTitle="CPM"
+    logoSrc="../../assets/svg/cnh-logo-dark.svg"
+  >
+  </cnh-header>
+</ng-container>

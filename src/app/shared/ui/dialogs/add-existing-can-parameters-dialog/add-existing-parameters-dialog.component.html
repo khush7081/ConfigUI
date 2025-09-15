@@ -1,0 +1,32 @@
+<cnh-dialog class="add-parameters-dialog">
+  <div cnh-dialog-header>
+    Add {{ data.currentParamsType === parametersTypes.can ? 'CAN' : 'Super Signal' }} Parameter(s)
+  </div>
+  <div class="cnh-body-2" cnh-dialog-content>
+    <cnh-input-search-container class="col-4 p-0 mb-3">
+      <input [(ngModel)]="searchValue" pInputText placeholder="Search by name, family code..." type="text" />
+    </cnh-input-search-container>
+    <cpm-ag-grid-template
+      *ngIf="data.currentParamsType === parametersTypes.can"
+      [searchModel]="searchModel"
+      [gridConfig]="canParamsGridConfig"
+      [gridService]="parametersService.getCanParameterTemplates"
+      class="params-grid"
+    ></cpm-ag-grid-template>
+    <cpm-ag-grid-template
+      *ngIf="data.currentParamsType === parametersTypes.signal"
+      [searchModel]="searchModel"
+      [gridConfig]="signalParamsGridConfig"
+      [gridService]="parametersService.getSignalParameterTemplates"
+      class="params-grid"
+    ></cpm-ag-grid-template>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="saveChanges()" [disabled]="!parameters.length" cnh-button>
+      Add {{ parameters.length || '' }} Parameter{{
+        parameters.length === 1 ? '' : parameters.length > 1 ? 's' : '(s)'
+      }}
+    </button>
+  </div>
+</cnh-dialog>

@@ -1,0 +1,36 @@
+.product-item-error-dialog {
+  ::ng-deep.params-grid {
+    height: 50vh;
+    margin: 10px 0px;
+  }
+  .card-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: 50vh;
+    overflow: auto;
+  }
+}
+
+.card-s-size {
+  min-width: 200px;
+  max-width: 200px;
+  height: 50px;
+  margin: 10px;
+}
+
+::ng-deep .p-accordion .p-accordion-header .p-accordion-header-link {
+  height: 40px;
+}
+
+::ng-deep .p-accordion p-accordiontab .p-accordion-tab {
+  margin-bottom: 5px;
+}
+
+.cnh-dialog-content {
+  padding: 6px 18px;
+}
+
+.body-message {
+  margin-bottom: 10px;
+}

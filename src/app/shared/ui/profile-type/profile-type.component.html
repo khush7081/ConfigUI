@@ -1,0 +1,13 @@
+<div [pTooltip]="tooltip" class="cpm-profile-type__container" tooltipPosition="bottom">
+  <cnh-icon *ngIf="checked" class="cpm-profile-type__select-icon" name="check-circle" size="lg"></cnh-icon>
+
+  <div class="cpm-profile-type__label text-body1-medium">
+    <cnh-icon *ngIf="icon" [name]="icon" class="cpm-profile-type__label-icon"></cnh-icon>
+    <ng-container *ngIf="label">
+      <div>{{ label }}</div>
+    </ng-container>
+    <ng-container *ngIf="!label">
+      <ng-content></ng-content>
+    </ng-container>
+  </div>
+</div>

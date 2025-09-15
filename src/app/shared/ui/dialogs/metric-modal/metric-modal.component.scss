@@ -1,0 +1,96 @@
+.metric-form {
+  justify-content: space-between;
+  gap: 20px;
+
+  .metric-block {
+    width: 50%;
+
+    .form-field {
+      margin-bottom: 24px;
+      flex: 1 1 calc(50% - 16px); /* Each field takes up 50% of the row minus the gap */
+      max-width: calc(50% - 16px); /* Prevents overflow */
+    }
+
+    .section-title {
+      margin-bottom: 24px;
+
+      .button-icon-only {
+        margin-left: 3px !important;
+        padding: 0 3px;
+        color: var(--light--blue-800);
+
+        &:hover {
+          color: var(--light--blue-600);
+        }
+
+        ::ng-deep.cnh-icon {
+          font-size: 20px !important;
+        }
+      }
+    }
+
+    .fields-row {
+      display: flex;
+      flex-wrap: wrap; /* Ensures wrapping of fields */
+      gap: 20px; /* Space between items */
+    }
+
+    .fields-row .form-field.hidden {
+      display: none; /* Hidden fields do not take up space */
+    }
+
+    .fields-block {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); /* Ensures 2 columns */
+      grid-gap: 20px; /* Adjusts spacing between columns */
+    }
+
+    .fields-row-full-width {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+
+      .form-field {
+        flex: 2 1 66.66%; /* 2/3 width for the first field */
+      }
+
+      .form-field:nth-child(2) {
+        flex: 1 1 33.33%; /* 1/3 width for the second field */
+      }
+    }
+
+    .disabled-label {
+      color: var(--grey-400);
+    }
+
+    .divider {
+      margin-bottom: 16px;
+      background: var(--grey-300);
+      width: 100%;
+      height: 1px;
+    }
+
+    ::ng-deep.p-inputnumber {
+      width: 100% !important;
+    }
+
+    ::ng-deep.field-inputswitch {
+      align-items: start;
+      padding-top: 30px;
+    }
+
+    .operand-trigger-checkbox {
+      align-items: start;
+      padding-top: 32px;
+    }
+  }
+
+  .metric-pre-view {
+    width: 50%;
+
+    ::ng-deep.pre-view-container {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}

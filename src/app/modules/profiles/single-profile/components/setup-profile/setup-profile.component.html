@@ -1,0 +1,19 @@
+<div *ngIf="selectedProfiles.length !== 1">
+  <cnh-steps #profilesStepper orientation="horizontal" (selectionChange)="onSelectionChange($event)">
+    <cnh-step
+      #setupProfileStepper
+      *ngFor="let profile of selectedProfiles"
+      [label]="profile.label"
+      [stepControl]="isPCMXOrPCMRDevice ? generalInfoForm.controls.deviceType.value : form.controls.canParameters"
+    >
+      <ng-container [ngComponentOutletInjector]="formInjector" [ngComponentOutlet]="profile.component"></ng-container>
+    </cnh-step>
+  </cnh-steps>
+</div>
+<div *ngIf="selectedProfiles.length === 1" class="single-profile-setup">
+  <ng-container
+    *ngFor="let profile of selectedProfiles"
+    [ngComponentOutletInjector]="formInjector"
+    [ngComponentOutlet]="profile.component"
+  ></ng-container>
+</div>

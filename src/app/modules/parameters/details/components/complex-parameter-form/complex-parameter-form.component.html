@@ -1,0 +1,330 @@
+<div [class]="{ 'parameter-form-modal': modal }" class="parameter-form d-flex">
+  <form [formGroup]="form" autocomplete="off" class="edit-block">
+    <section class="general-info">
+      <div class="section-title cnh-heading-2">1. General Information</div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-displayName">Display Name<span class="required-field">&nbsp;*</span></label>
+          <input
+            class="w-full"
+            formControlName="displayName"
+            id="parameter-displayName"
+            pInputText
+            placeholder="Enter any string"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('displayName')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-family-code">Family Code<span class="required-field">&nbsp;*</span></label>
+          <p-autoComplete
+            (completeMethod)="searchFamilyCodes($event)"
+            [completeOnFocus]="true"
+            [dropdown]="true"
+            [showEmptyMessage]="true"
+            [suggestions]="filteredFamilyCodes"
+            formControlName="familyCode"
+            id="parameter-family-code"
+            placeholder="Select family code"
+            styleClass="w-full"
+          ></p-autoComplete>
+          <cpm-field-errors [control]="form.get('familyCode')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row field-checkbox-standalone">
+        <cnh-form-field class="form-field">
+          <label for="parameter-operandA">Operand A Name<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            (onChange)="onChangeOperandValue($event, 'operandB')"
+            [filter]="true"
+            [group]="true"
+            [options]="operandOptions.operandA"
+            formControlName="operandA"
+            id="parameter-operandA"
+            optionLabel="displayName"
+            placeholder="Select operand A"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('operandA')"></cpm-field-errors>
+        </cnh-form-field>
+        <p-checkbox
+          [binary]="true"
+          class="operand-trigger-checkbox"
+          formControlName="triggerA"
+          label="Set Trigger"
+        ></p-checkbox>
+      </div>
+      <div class="fields-row field-checkbox-standalone">
+        <cnh-form-field class="form-field">
+          <label for="parameter-operandB">Operand B Name<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            (onChange)="onChangeOperandValue($event, 'operandA')"
+            [filter]="true"
+            [group]="true"
+            [options]="operandOptions.operandB"
+            formControlName="operandB"
+            id="parameter-operandB"
+            optionLabel="displayName"
+            placeholder="Select operand B"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('operandB')"></cpm-field-errors>
+        </cnh-form-field>
+        <p-checkbox
+          [binary]="true"
+          class="operand-trigger-checkbox"
+          formControlName="triggerB"
+          label="Set Trigger"
+        ></p-checkbox>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-operator">Operator<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="parameterOperators"
+            formControlName="operator"
+            id="parameter-operator"
+            placeholder="Select operator"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('operator')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-group">Parameter Group<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="parameterGroups"
+            formControlName="parameterGroup"
+            id="parameter-group"
+            placeholder="Select parameter group"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('parameterGroup')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field" *ngIf="!isPCMXOrPCMR">
+          <label for="parameter-report-type">Report Type<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="reportTypes"
+            formControlName="reportType"
+            id="parameter-report-type"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select report type"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('reportType')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-visibility-status">Visibility Status</label>
+          <p-dropdown
+            [options]="visibilityStatuses"
+            formControlName="visibility"
+            id="parameter-visibility-status"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select visibility status"
+            styleClass="w-full"
+          ></p-dropdown>
+        </cnh-form-field>
+      </div>
+      <div class="checkbox-block checkbox-block__complex field-checkbox-standalone">
+        <p-checkbox
+          [binary]="true"
+          class="checkbox-item"
+          formControlName="userVisible"
+          label="User Visible"
+        ></p-checkbox>
+        <p-checkbox [binary]="true" class="checkbox-item" formControlName="isag" label="Add to AG Report"></p-checkbox>
+        <p-checkbox
+          [binary]="true"
+          class="checkbox-item"
+          formControlName="confidential"
+          label="Confidential"
+        ></p-checkbox>
+      </div>
+    </section>
+    <section class="technical-data">
+      <div class="section-title cnh-heading-2">2. Technical Data</div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-resolution">Resolution/Bit</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'resolution')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="resolution"
+            id="parameter-resolution"
+            inputStyleClass="w-full"
+            placeholder="Enter any number"
+          ></cnh-input-number>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-offset">Offset<span class="required-field">&nbsp;*</span></label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'offset')"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="offset"
+            id="parameter-offset"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('offset')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-minimum">Minimum</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'min')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="min"
+            id="parameter-minimum"
+            inputStyleClass="w-full"
+            placeholder="Enter any number"
+          ></cnh-input-number>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-maximum">Maximum</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'max')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="max"
+            id="parameter-maximum"
+            inputStyleClass="w-full"
+            placeholder="Enter any number"
+          ></cnh-input-number>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-sampling-period">Sampling Period</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'samplingPeriod')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="samplingPeriod"
+            id="parameter-sampling-period"
+            inputStyleClass="w-full"
+            placeholder="Enter positive number"
+          ></cnh-input-number>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-raw-unit-code">Raw Unit Code</label>
+          <input
+            class="w-full"
+            formControlName="unitCode"
+            id="parameter-raw-unit-code"
+            pInputText
+            placeholder="Enter any string or symbol"
+            type="text"
+          />
+        </cnh-form-field>
+      </div>
+      <div class="mb-4">
+        <cnh-fieldset [toggleable]="true" legend="Encoded Values">
+          <cpm-ag-grid-template
+            (cellValueChanged)="updateEncodedValues($event)"
+            [gridConfig]="encodedValuesGridConfig"
+            [rowData]="encodedValues"
+          ></cpm-ag-grid-template>
+        </cnh-fieldset>
+      </div>
+      <cnh-fieldset [toggleable]="true" legend="Display Unit Codes">
+        <div class="unit-codes-block unit-codes-block_modal-mode">
+          <cnh-form-field>
+            <label for="parameter-metmu">MetMu</label>
+            <input
+              (input)="updateUnitCodes($event, 'MET')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['MET'] || ''"
+              class="w-full"
+              id="parameter-metmu"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+          <cnh-form-field>
+            <label for="parameter-impmu">ImpMu</label>
+            <input
+              (input)="updateUnitCodes($event, 'IMP')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['IMP'] || ''"
+              class="w-full"
+              id="parameter-impmu"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+          <cnh-form-field>
+            <label for="parameter-engmu">EngMu</label>
+            <input
+              (input)="updateUnitCodes($event, 'ENG')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['ENG'] || ''"
+              class="w-full"
+              id="parameter-engmu"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+          <cnh-form-field>
+            <label for="parameter-metconv">MetConv</label>
+            <input
+              (input)="updateUnitCodes($event, 'MET_CONV')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['MET_CONV'] || ''"
+              class="w-full"
+              id="parameter-metconv"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+          <cnh-form-field>
+            <label for="parameter-impconv">ImpConv</label>
+            <input
+              (input)="updateUnitCodes($event, 'IMP_CONV')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['IMP_CONV'] || ''"
+              class="w-full"
+              id="parameter-impconv"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+          <cnh-form-field>
+            <label for="parameter-engconv">EngConv</label>
+            <input
+              (input)="updateUnitCodes($event, 'ENG_CONV')"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="form.value.displayUnitCodes['ENG_CONV'] || ''"
+              class="w-full"
+              id="parameter-engconv"
+              pInputText
+              type="text"
+            />
+          </cnh-form-field>
+        </div>
+      </cnh-fieldset>
+    </section>
+  </form>
+  <cpm-param-pre-view
+    [parameter]="parameterPreviewData"
+    [reviewFormDataMode]="true"
+    class="param-pre-view"
+    [deviceType]="deviceType"
+  ></cpm-param-pre-view>
+</div>

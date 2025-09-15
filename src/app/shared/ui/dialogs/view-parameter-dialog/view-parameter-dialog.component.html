@@ -1,0 +1,9 @@
+<cnh-dialog class="view-parameter-dialog">
+  <div cnh-dialog-header>{{ 'Review Details ' + parameter.name }}</div>
+  <div cnh-dialog-content>
+    <cpm-param-pre-view [parameter]="parameter" [deviceType]="deviceType"></cpm-param-pre-view>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+  </div>
+</cnh-dialog>

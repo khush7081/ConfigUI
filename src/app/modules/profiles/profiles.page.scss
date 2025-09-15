@@ -1,0 +1,205 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px);
+  padding: 24px 32px 32px;
+}
+
+.profiles-page-heading {
+  &__title {
+    margin-top: 0;
+    margin-bottom: 24px;
+  }
+
+  &__interaction-panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+.interaction-panel {
+  display: flex;
+  gap: 16px;
+
+  &__searchfilter {
+    color: gray;
+    gap: 5px;
+    margin-right: 16px;
+    .p-dropdown {
+      width: 200px;
+    }
+  }
+
+  &__search {
+    width: 280px;
+  }
+
+  &__configButtons {
+    display: flex;
+    gap: 16px;
+  }
+}
+
+.form-field {
+  &__button-gap {
+    margin-left: 16px;
+  }
+}
+.advanced-filters {
+  margin-top: 8px;
+  background-color: var(--grey-100);
+  border-radius: 4px;
+  border: 1px solid var(--grey-300);
+  padding: 24px 0 12px;
+  &__form {
+    margin: 0 4px;
+  }
+}
+
+.configurations-grid {
+  padding-top: 16px;
+}
+
+.history-status-dialog {
+  ::ng-deep.status-grid {
+    height: calc(100vh - 450px);
+  }
+}
+
+
+.spinner {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.revision-export-menu {
+  max-height: 50vh;
+  overflow-y: auto;
+  &__spinner {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.divider-block {
+  .divider {
+    margin-bottom: 12px;
+    background: var(--grey-200);
+    width: 100%;
+    height: 1px;
+  }
+}
+
+.filter-buttons {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+
+  .cancel-margin {
+    margin-right: 16px;
+  }
+}
+
+.advanced-filters {
+  .filters {
+    display: grid;
+    margin: 0 20px 16px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+
+    .one {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .two {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .three {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      justify-content: space-around;
+    }
+    .four {
+      grid-column: 4;
+      grid-row: 1;
+    }
+  }
+
+  .date-range {
+    cnh-form-field {
+      min-width: 142px;
+    }
+
+    .minus {
+      width: 9px;
+      margin-top: 30px;
+    }
+    .from {
+      margin-right: 11px;
+    }
+
+    .to {
+      margin-left: 11px;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .advanced-filters {
+    .filters {
+      grid-template-columns: repeat(3, 1fr);
+
+      .one {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .two {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .three {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .four {
+        grid-column: 1;
+        grid-row: 2;
+        margin-top: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .advanced-filters {
+    .filters {
+      grid-template-columns: repeat(2, 1fr);
+
+      .one {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .two {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .three {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .four {
+        grid-column: 2;
+        grid-row: 2;
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<cnh-dialog>
+  <div cnh-dialog-header>Import Data</div>
+  <div cnh-dialog-content>
+    <cpm-drag-and-drop-file
+      (fileUpload)="onFileUpload($event)"
+      *ngIf="!file"
+      [isMissing]="isFilesMissing"
+      format="txt"
+    ></cpm-drag-and-drop-file>
+    <div *ngIf="file" class="file-container">
+      <cpm-file-item (delete)="onDeleteFile()" [file]="file" iconSrc="./assets/svg/TXT.svg"></cpm-file-item>
+    </div>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="importData()" cnh-button priority="primary" [disabled]="isLoading">Import Data</button>
+  </div>
+</cnh-dialog>

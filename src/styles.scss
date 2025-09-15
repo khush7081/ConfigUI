@@ -1,0 +1,54 @@
+@import './assets/styles/main';
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: $body-font-family;
+}
+
+body {
+  margin: 0;
+}
+
+.main-container {
+  height: calc(100% - 72px);
+  padding: 24px 32px 32px;
+  flex: 1 0 auto;
+  overflow-y: auto;
+  .breadcrumbs {
+    padding-bottom: 4px;
+  }
+}
+
+.footer-button {
+  display: inline-block;
+  margin-left: 24px;
+}
+
+.p-datepicker table td {
+  padding: 0;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.ag-tooltip-error {
+  .p-tooltip-text {
+    background: var(--red-500) !important;
+  }
+}
+
+.cnh-toast-undo-button {
+  background-color: var(--green-800) !important;
+  border-color: var(--green-800) !important;
+}
+
+.required-field {
+  color: var(--red-600);
+}
+
+

@@ -1,0 +1,399 @@
+<div class="pre-view-container">
+  <div *ngIf="reviewFormDataMode" class="title cnh-heading-2">Review Data</div>
+  <section class="general-info">
+    <div [class]="['title', reviewFormDataMode ? 'cnh-heading-3' : 'cnh-heading-2']">1. General Information</div>
+    <div *ngIf="parameter.parameterType !== parametersTypes.complex" class="columns-block">
+      <div class="text-label column-label">Parameter Name</div>
+      <div class="text-label-bold text-wrap">{{ parameter.name || '—' }}</div>
+    </div>
+    <div class="columns-block">
+      <div class="text-label column-label">Display Name</div>
+      <div class="text-label-bold text-wrap">{{ parameter.displayName || '—' }}</div>
+    </div>
+    <div class="columns-block">
+      <div class="text-label column-label">Family Code</div>
+      <div class="text-label-bold text-wrap">{{ parameter.familyCode || '—' }}</div>
+    </div>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.complex">
+      <div class="columns-block">
+        <div class="text-label column-label">Operand A Name</div>
+        <div class="text-label-bold text-wrap">{{ parameter.operandA?.name || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Trigger A</div>
+        <div class="text-label-bold text-wrap">{{ parameter.operandA?.trigger ? 'Yes' : 'No' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Operand B Name</div>
+        <div class="text-label-bold text-wrap">{{ parameter.operandB?.name || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Trigger B</div>
+        <div class="text-label-bold text-wrap">{{ parameter.operandB?.trigger ? 'Yes' : 'No' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Operator</div>
+        <div class="text-label-bold text-wrap">{{ parameter.operator || '—' }}</div>
+      </div>
+    </ng-container>
+    <div *ngIf="parameter.parameterType === parametersTypes.can" class="columns-block">
+      <div class="text-label column-label">Line (BUS)</div>
+      <div class="text-label-bold">
+        {{ parameter.line === undefined || parameter.line === null ? '—' : parameter.line }}
+      </div>
+    </div>
+    <div *ngIf="parameter.parameterType === parametersTypes.can && !isPCM" class="columns-block">
+      <div class="text-label column-label">Complex I/O</div>
+      <div class="text-label-bold">{{ parameter.complexIo ? 'Yes' : 'No' }}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="columns-block">
+      <div class="text-label column-label">Parameter Group</div>
+      <div class="text-label-bold">{{ parameter.parameterGroup || '—' }}</div>
+    </div>
+    <div class="columns-block">
+      <div class="text-label column-label">Report Type</div>
+      <div class="text-label-bold">{{ parameter.reportType || '—' }}</div>
+    </div>
+
+    <ng-container *ngIf="isReportTypeCount">
+      <div class="columns-block">
+        <div class="text-label column-label">Condition</div>
+        <div class="text-label-bold">{{ parameter.condition || '-' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Value</div>
+        <div class="text-label-bold">{{ parameter.value || '0' }}</div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="histValues && isReportTypeHist">
+      <div [class]="[reviewFormDataMode ? 'cnh-heading-subtitle' : 'cnh-heading-3', 'pb-3']">Histogram Values</div>
+      <div class="columns-block">
+        <div class="text-label column-label">Start Value</div>
+        <div class="text-label">End Value</div>
+      </div>
+      <ng-container *ngIf="histValues.length; else emptyFields">
+        <div *ngFor="let item of histValues" class="columns-block">
+          <div class="text-label-bold column-label">
+            {{ item?.start !== undefined && item?.start !== null ? item?.start : '' }}
+          </div>
+          <div class="text-label-bold">
+            {{ item?.end !== undefined && item?.start !== null ? item?.end : '' }}
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #emptyFields>
+        <div class="columns-block">
+          <div class="text-label-bold column-label empty-label">—</div>
+          <div class="text-label-bold empty-value">—</div>
+        </div>
+      </ng-template>
+      <div class="divider"></div>
+    </ng-container>
+
+    <div class="columns-block">
+      <div class="text-label column-label">Visibility Status</div>
+      <div class="text-label-bold">{{ parameter.visibility || '—' }}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="horizontal-block">
+      <div class="horizontal-block__param">
+        <div class="text-label">User Visible</div>
+        <div class="text-label-bold">{{ parameter.userVisible ? 'Yes' : 'No' }}</div>
+      </div>
+      <div
+        *ngIf="parameter.parameterType === parametersTypes.can && !(modal) && isPCM"
+        class="horizontal-block__param"
+      >
+        <div *ngIf="!(modal && !isPCM)"
+        class="text-label">MH Visible</div>
+        <div *ngIf="isPCM"class="text-label-bold">{{ parameter.mhVisible ? 'Yes' : 'No' }}</div>
+      </div>
+      <div class="horizontal-block__param">
+        <div class="text-label">Add to AG Report</div>
+        <div class="text-label-bold">{{ parameter.isag ? 'Yes' : 'No' }}</div>
+      </div>
+      <div *ngIf="parameter.parameterType !== parametersTypes.can" class="horizontal-block__param">
+        <div class="text-label">Confidential</div>
+        <div class="text-label-bold">{{ parameter.confidential ? 'Yes' : 'No' }}</div>
+      </div>
+    </div>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can">
+      <div class="divider"></div>
+      <div class="horizontal-block horizontal-block-wrap">
+        <div class="horizontal-block__param">
+          <div class="text-label">Add to Dashboard</div>
+          <div class="text-label-bold">{{ parameter.dashboard ? 'Yes' : 'No' }}</div>
+        </div>
+        <div class="horizontal-block__param">
+          <div class="text-label">Measurement Type Editable</div>
+          <div class="text-label-bold">{{ parameter.measurementTypeEditable ? 'Yes' : 'No' }}</div>
+        </div>
+        <div class="horizontal-block__param">
+          <div class="text-label">Confidential</div>
+          <div class="text-label-bold">{{ parameter.confidential ? 'Yes' : 'No' }}</div>
+        </div>
+      </div>
+    </ng-container>
+  </section>
+  <section class="technical-data">
+    <div [class]="['title', 'title-block', reviewFormDataMode ? 'cnh-heading-3' : 'cnh-heading-2']">
+      2. Technical Data
+    </div>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.signal">
+      <div class="columns-block">
+        <div class="text-label column-label">Payload Path</div>
+        <div class="text-label-bold">{{ parameter.payloadpath || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Parameter</div>
+        <div class="text-label-bold">{{ parameter.parameter || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">URI</div>
+        <div class="text-label-bold">{{ parameter.uri || '—' }}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="columns-block">
+        <div class="text-label column-label">Sampling Frequency</div>
+        <div class="text-label-bold">
+          {{
+            parameter.samplingFrequency !== undefined && parameter.samplingFrequency !== null
+              ? parameter.samplingFrequency
+              : '—'
+          }}
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.engineeredValues && parameter.parameterType === parametersTypes.can">
+      <div [class]="[reviewFormDataMode ? 'cnh-heading-subtitle' : 'cnh-heading-3', 'pb-3']">Translations</div>
+      <div class="columns-block">
+        <div class="text-label column-label">Label</div>
+        <div class="text-label">Value</div>
+      </div>
+      <ng-container *ngIf="parameter.engineeredValues.length; else emptyFields">
+        <div *ngFor="let item of parameter.engineeredValues" class="columns-block">
+          <div class="text-label-bold column-label">
+            {{ item?.rawValue !== undefined && item?.rawValue !== null ? item?.rawValue : '' }}
+          </div>
+          <div class="text-label-bold">
+            {{ item?.engineeredValue !== undefined && item?.engineeredValue !== null ? item?.engineeredValue : '' }}
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #emptyFields>
+        <div class="columns-block">
+          <div class="text-label-bold column-label empty-label">—</div>
+          <div class="text-label-bold empty-value">—</div>
+        </div>
+      </ng-template>
+      <div class="divider"></div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can">
+      <div class="columns-block">
+        <div class="text-label column-label">Message</div>
+        <div class="text-label-bold">{{ parameter.canmsgid || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Message ID Mask</div>
+        <div class="text-label-bold">{{ parameter.canmsgidmask || '—' }}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="columns-block">
+        <div class="text-label column-label">Data Filter</div>
+        <div class="text-label-bold text-wrap">{{ parameter.datafilter || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Data Filter Mask</div>
+        <div class="text-label-bold text-wrap">{{ parameter.datafiltermask || '—' }}</div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType !== parametersTypes.signal">
+      <div class="divider"></div>
+      <div class="columns-block">
+        <div class="text-label column-label">Resolution/Bit</div>
+        <div class="text-label-bold">
+          {{ parameter.resolution !== undefined && parameter.resolution !== null ? parameter.resolution : '—' }}
+        </div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Offset</div>
+        <div class="text-label-bold">
+          {{ parameter.offset !== undefined && parameter.offset !== null ? parameter.offset : '—' }}
+        </div>
+      </div>
+      <div class="divider"></div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can">
+      <div *ngIf="parameter.engineeredValues" class="columns-block">
+        <div class="text-label column-label">Input Type</div>
+        <div class="text-label-bold">{{ parameter.inputType || '—' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Start Bit</div>
+        <div class="text-label-bold">
+          {{ parameter.startbit !== undefined && parameter.startbit !== null ? parameter.startbit : '0' }}
+        </div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Bit Length</div>
+        <div class="text-label-bold">
+          {{ parameter.bitlen !== undefined && parameter.bitlen !== null ? parameter.bitlen : '—' }}
+        </div>
+      </div>
+      <div class="divider"></div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType !== parametersTypes.signal">
+      <div class="columns-block">
+        <div class="text-label column-label">Minimum</div>
+        <div class="text-label-bold">
+          {{ parameter.min !== undefined && parameter.min !== null ? parameter.min : '—' }}
+        </div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Maximum</div>
+        <div class="text-label-bold">
+          {{ parameter.max !== undefined && parameter.max !== null ? parameter.max : '—' }}
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can">
+      <div class="divider"></div>
+      <div class="horizontal-block horizontal-block-wrap">
+        <div class="horizontal-block__param">
+          <div class="text-label">Intel</div>
+          <div class="text-label-bold">{{ parameter.intel ? 'Yes' : 'No' }}</div>
+        </div>
+        <div class="horizontal-block__param">
+          <div class="text-label">Is Signed</div>
+          <div class="text-label-bold">{{ parameter.signed ? 'Yes' : 'No' }}</div>
+        </div>
+        <div class="horizontal-block__param">
+          <div class="text-label">Enable PGN Request</div>
+          <div class="text-label-bold">{{ parameter.enablePGNRequest ? 'Yes' : 'No' }}</div>
+        </div>
+        <div class="horizontal-block__param">
+          <div class="text-label">PGN Request Period MS</div>
+          <div class="text-label-bold">
+            {{
+              parameter.pgnRequestPeriodMs !== undefined && parameter.pgnRequestPeriodMs !== null
+                ? parameter.pgnRequestPeriodMs
+                : '—'
+            }}
+          </div>
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType !== parametersTypes.signal">
+      <div class="divider"></div>
+      <div class="columns-block">
+        <div class="text-label column-label">Sampling Period</div>
+        <div class="text-label-bold">
+          {{ parameter.samplingPeriod !== undefined && parameter.samplingPeriod ? parameter.samplingPeriod : '—' }}
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can">
+      <div class="columns-block">
+        <div class="text-label column-label">MH TX Period (seconds)</div>
+        <div class="text-label-bold">
+          {{ parameter.txPeriodSec !== undefined && parameter.txPeriodSec !== null ? parameter.txPeriodSec : '—' }}
+        </div>
+      </div>
+      <div class="divider"></div>
+    </ng-container>
+    <ng-container *ngIf="parameter.parameterType === parametersTypes.can && parameter.reportType === 'Mavg'">
+      <div class="columns-block">
+        <div class="text-label column-label">Min Sample</div>
+        <div class="text-label-bold">{{ parameter.minSamples || '1' }}</div>
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Max Sample</div>
+        <div class="text-label-bold">{{ parameter.maxSamples || '1' }}</div>
+      </div>
+      <div class="divider"></div>
+    </ng-container>
+
+    <div class="columns-block">
+      <div class="text-label column-label">Raw Unit Code</div>
+      <div class="text-label-bold">{{ parameter.unitCode || '—' }}</div>
+    </div>
+    <div *ngIf="parameter.parameterType === parametersTypes.can" class="columns-block">
+      <div class="text-label column-label">DLC</div>
+      <div class="text-label-bold">
+        {{ parameter.dlc !== undefined && parameter.dlc !== null ? parameter.dlc : '—' }}
+      </div>
+    </div>
+    <ng-container *ngIf="parameter.parameterType !== parametersTypes.complex">
+      <div class="divider"></div>
+      <div class="columns-block">
+        <div class="text-label column-label">Value Type</div>
+        <div class="text-label-bold">{{ parameter.valueType || '—' }}</div>
+      </div>
+      <div class="columns-block" *ngIf="isDataTypeVisible">
+        <div class="text-label column-label">Data Type</div>
+        <div class="text-label-bold">{{ getDataType }}</div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="parameter.valueType === 'Numeric'">
+      <div [class]="['sub-title', reviewFormDataMode ? 'cnh-heading-subtitle' : 'cnh-heading-3']">Encoded Values</div>
+      <div class="columns-block">
+        <div class="text-label column-label">Label</div>
+        <div class="text-label">Value</div>
+      </div>
+      <ng-container *ngIf="parameter.encodedValues.length; else emptyFields">
+        <ng-container
+          *ngIf="parameter.encodedValues.length > 10 && isShowMoreBtnVisible && !reviewFormDataMode; else expandedBlock"
+        >
+          <div *ngFor="let item of parameter.encodedValues.slice(0, 10)" class="columns-block">
+            <div class="text-label-bold column-label">{{ item.label }}</div>
+            <div class="text-label-bold">{{ item.value }}</div>
+          </div>
+        </ng-container>
+        <ng-template #expandedBlock>
+          <div *ngFor="let item of parameter.encodedValues" class="columns-block">
+            <div class="text-label-bold column-label">{{ item.label }}</div>
+            <div class="text-label-bold">{{ item.value }}</div>
+          </div>
+        </ng-template>
+      </ng-container>
+      <ng-container *ngIf="parameter.encodedValues.length > 10 && !reviewFormDataMode">
+        <button
+          (click)="isShowMoreBtnVisible = false"
+          *ngIf="isShowMoreBtnVisible; else showLessBtn"
+          cnh-button
+          iconLeft="arrow-down"
+          priority="transparent"
+          size="sm"
+        >
+          Show More
+        </button>
+        <ng-template #showLessBtn>
+          <button (click)="isShowMoreBtnVisible = true" cnh-button iconLeft="arrow-up" priority="transparent" size="sm">
+            Show Less
+          </button>
+        </ng-template>
+      </ng-container>
+      <div [class]="['sub-title', reviewFormDataMode ? 'cnh-heading-subtitle' : 'cnh-heading-3']">
+        Display Unit Codes
+      </div>
+      <div class="columns-block">
+        <div class="text-label column-label">Label</div>
+        <div class="text-label">Value</div>
+      </div>
+      <ng-container *ngIf="parameter.displayUnitCodes.length; else emptyFields">
+        <div *ngFor="let item of parameter.displayUnitCodes" class="columns-block">
+          <div class="text-label-bold column-label">{{ displayUnitCodes[item.label] }}</div>
+          <div class="text-label-bold">{{ item.value }}</div>
+        </div>
+      </ng-container>
+    </ng-container>
+    <ng-template #emptyFields>
+      <div class="columns-block">
+        <div class="text-label-bold column-label empty-label">—</div>
+        <div class="text-label-bold empty-value">—</div>
+      </div>
+    </ng-template>
+  </section>
+</div>

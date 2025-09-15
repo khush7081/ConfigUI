@@ -1,0 +1,50 @@
+import { environment } from '../../../environments/environment';
+
+export const API_VERSION_1 = 'v1';
+export const API_VERSION_2 = 'v2';
+
+export const BASE_URL: string = environment.apiUrl;
+export const BASE_URL_CAN: string = environment.apiUrl_can;
+
+export const CONFIG_UI_BASE_URL: string = `${BASE_URL}/config`;
+export const CAN_SERVICE_BASE_URL: string = `${BASE_URL_CAN}/can`;
+export const CAS_SERVICE_BASE_URL: string = `${BASE_URL}/configassign`;
+export const SIGNALS_SERVICE_BASE_URL: string = `${BASE_URL}/signals`;
+
+export const CAN_PARAMETERS: string = 'canparameters';
+export const CAN_TEMPLATES: string = 'cantemplates';
+export const CAN_PARAMETERS_SEARCH: string = 'canparameters/search';
+export const CAN_TEMPLATES_SEARCH: string = 'cantemplates/search';
+export const CONFIGURATIONS_SEARCH: string = 'configurations/search';
+export const ASSIGNMENT_ENTITIES: string = 'assignment-entities';
+export const GENERATE: string = 'generate';
+export const BULK: string = 'bulk';
+export const COMPOSED: string = 'composed';
+export const CONFIGURATIONS: string = 'configurations';
+export const ASSOCIATIONS: string = 'associations';
+export const REVISIONS: string = 'revisions';
+export const ARTIFACTS: string = 'artifacts';
+export const ASSIGNMENT: string = 'assignment';
+export const ASSIGNMENT_ENTITIES_SEARCH: string = 'assignment-entities/search';
+export const DEVICE_TYPES: string = 'device-types';
+export const FILTER_VALUES: string = 'field/values';
+export const FAMILY_CODES: string = 'familyCodes';
+export const TEMPLATE: string = 'template';
+export const PARAMS: string = 'params';
+export const PARAMETERS_IMPORT: string = 'importParameter';
+export const CATALOGS: string = 'catalogs';
+export const DDI: string = 'DDI';
+export const IMPORT: string = 'import';
+export const CATALOGS_DBC: string = 'DBC';
+export const PARAMETERS: string = 'parameters';
+export const LAST_UPDATED_BY_USER: string = 'configurations/users/updatedBy';
+export const FAULT_CATALOGS: string = 'fault-catalogs';
+export const ASSIGNMENT_ENTITIES_UPLOAD_FILE: string = 'assignment-entities/uploadFile';
+export const SEARCHED_PRODUCT_ITEMS: string = 'assignment-entities/searchAssignmentEntities';
+export const SEARCHED_PRODUCT_ITEMS_CONFLICTS: string = 'assignment-entities/hierarchyConflict';
+export const GENERATE_EMPTY_ARTIFACT: string = 'generateEmptyArtifact';
+export const CONFIGURATION_AUDIT_HISTORY: string = 'audit';
+export const PROFILE_UPLOAD_FILE: string = 'configurations/importConfiguration';
+export const RIOT_METRIC: string = 'canmetrics';
+export const CAN_METRIC_SEARCH: string = 'canmetrics/search';
+export const BULK_UPLOAD: string = 'bulkUpload';

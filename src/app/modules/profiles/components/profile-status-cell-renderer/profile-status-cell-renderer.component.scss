@@ -1,0 +1,59 @@
+.profile-status {
+  $this: &;
+
+  &--active {
+    border-color: var(--green-50);
+    background-color: var(--green-50);
+    color: var(--green-800);
+
+    &#{$this}--was-modified {
+      border-color: var(--green-300);
+    }
+  }
+
+  &--inactive {
+    border-color: var(--grey-200);
+    background-color: var(--grey-200);
+    color: var(--grey-800);
+
+    &#{$this}--was-modified {
+      border-color: var(--grey-500);
+    }
+  }
+
+  &--draft {
+    border-color: var(--yellow-100);
+    background-color: var(--yellow-100);
+    color: var(--yellow-900);
+
+    &#{$this}--was-modified {
+      border-color: var(--yellow-700);
+    }
+  }
+
+  &--empty {
+    border-color: var(--red-50);
+    background-color: var(--red-50);
+    color: var(--red-500);
+  }
+
+  &--incomplete {
+    border-color: var(--brown-100);
+    background-color: var(--brown-100);
+    color: var(--brown-900);
+
+    &#{$this}--was-modified {
+      border-color: var(--brown-700);
+    }
+  }
+
+  &--pending {
+    border-color: var(--blue-100);
+    background-color: var(--blue-100);
+    color: var(--blue-800);
+
+    &#{$this}--was-modified {
+      border-color: var(--blue-300);
+    }
+  }
+}

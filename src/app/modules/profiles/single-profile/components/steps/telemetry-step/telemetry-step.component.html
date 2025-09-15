@@ -1,0 +1,139 @@
+<div class="header-group">
+  <div class="header-group__tab">
+    <cnh-tab-group
+      (onChange)="onCanProfileTabChange($event)"
+      [activeIndex]="activeTabIndex"
+      styleClass="parameters-step-tabs"
+    >
+      <cnh-tab *ngFor="let tab of tabs" [header]="tab.header" [disabled]="tab.disabled === true"></cnh-tab>
+    </cnh-tab-group>
+  </div>
+  <div class="header-group__button">
+    <button
+      (click)="reviewMetricModal()"
+      class="right-panel__button"
+      cnh-button
+      iconLeft="eye"
+      priority="secondary"
+      size="sm"
+    >
+      Review Metric(s)
+    </button>
+  </div>
+</div>
+<div *ngIf="activeTabIndex < 3" class="parameter-grid">
+  <cpm-empty-view
+    *ngIf="!form.value[currentParams.type].length; else paramsGrid"
+    [actionText]="readonlyMode ? '' : 'Click the button below to start configuration'"
+    class="pt-6"
+    imagePath="../../../../assets/svg/sliders.svg"
+    [labelText]="emptyViewLabel"
+  >
+    <ng-container *ngIf="!readonlyMode">
+      <button
+        (click)="openEditParameterDialog()"
+        *ngIf="activeTabIndex === 2; else splitButton"
+        cnh-button
+        iconLeft="plus"
+      >
+        Create Parameter
+      </button>
+      <ng-template #splitButton>
+        <cpm-split-button
+          (leftButtonClick)="openParamsModal()"
+          [model]="paramsMenuItems"
+          label="Add Parameter(s)"
+        ></cpm-split-button>
+      </ng-template>
+    </ng-container>
+  </cpm-empty-view>
+  <ng-template #paramsGrid>
+    <div *ngIf="!readonlyMode" class="mb-3 grid-button">
+      <button
+        (click)="openEditParameterDialog()"
+        *ngIf="activeTabIndex === 2; else splitButton"
+        cnh-button
+        iconLeft="plus"
+      >
+        Create Parameter
+      </button>
+      <ng-container *ngTemplateOutlet="addMetricsButton"></ng-container>
+      <ng-template #splitButton>
+        <cpm-split-button
+          (leftButtonClick)="openParamsModal()"
+          [model]="paramsMenuItems"
+          label="Add Parameter(s)"
+        ></cpm-split-button>
+      </ng-template>
+    </div>
+    <div [class]="{ 'params-grid': true, 'params-grid-readonly': readonlyMode }">
+      <cpm-ag-grid-template
+        *ngIf="activeTabIndex === 0"
+        [gridConfig]="canParamsGridConfig"
+        [rowData]="form.value.canParameters"
+      ></cpm-ag-grid-template>
+      <cpm-ag-grid-template
+        *ngIf="activeTabIndex === 1"
+        [gridConfig]="signalParamsGridConfig"
+        [rowData]="form.value.signalParameters"
+      ></cpm-ag-grid-template>
+      <cpm-ag-grid-template
+        *ngIf="activeTabIndex === 2"
+        [gridConfig]="complexParamsGridConfig"
+        [rowData]="form.value.complexParameters"
+      ></cpm-ag-grid-template>
+    </div>
+  </ng-template>
+</div>
+<div [class]="{ 'parameter-grid': true, 'static-grid': true, 'static-grid-with-button': isRowSelected }">
+  <div class="mb-3">
+    <ng-container *ngTemplateOutlet="addMetricsButton"></ng-container>
+  </div>
+  <cpm-ag-grid-template
+    *ngIf="activeTabIndex === 3"
+    [gridConfig]="staticTelemetryParamsGridConfig"
+    [rowData]="form.value.gps"
+  ></cpm-ag-grid-template>
+</div>
+<ng-template #editParameterDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>{{ parameterDialogHeader }}</div>
+    <div cnh-dialog-content>
+      <cpm-can-parameter-form
+        #parameterForm
+        *ngIf="activeTabIndex === 0"
+        (formUpdated)="updateParameterData($event)"
+        [modal]="true"
+        [parameter]="parameter"
+        [deviceType]="deviceType"
+      ></cpm-can-parameter-form>
+      <cpm-signal-parameter-form
+        #parameterForm
+        (formUpdated)="updateParameterData($event)"
+        *ngIf="activeTabIndex === 1"
+        [modal]="true"
+        [parameter]="parameter"
+        [deviceType]="deviceType"
+      ></cpm-signal-parameter-form>
+      <cpm-complex-parameter-form
+        #parameterForm
+        (formUpdated)="updateParameterData($event)"
+        *ngIf="activeTabIndex === 2"
+        [canParameters]="form.value.canParameters"
+        [signalParameters]="form.value.signalParameters"
+        [modal]="true"
+        [parameter]="parameter"
+        [deviceType]="this.deviceType"
+      ></cpm-complex-parameter-form>
+    </div>
+    <div cnh-dialog-footer>
+      <button (click)="closeEditParamModal()" cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button (click)="editParamMode ? editParameter() : createParameter()" cnh-button>
+        {{ editParamMode ? 'Save Changes' : 'Create ' + currentParams!.name + ' Parameter' }}
+      </button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<cnh-toast #parameterToastRef [baseZIndex]="2000" key="parameter-toast" position="top-center"> </cnh-toast>
+<ng-template #addMetricsButton> </ng-template>

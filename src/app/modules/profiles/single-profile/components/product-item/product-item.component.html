@@ -1,0 +1,69 @@
+<div *ngIf="form?.value.assignmentEntities?.length === 0 && !isUniversal" class="empty-message">
+  <label> Use the Search bar or Import Data feature to make a selection </label>
+</div>
+<div class="main-container">
+  <cnh-inline-message
+    *ngIf="isUniversal"
+    mode="one-line"
+    [message]="universalProfileMessage"
+    status="warning"
+    showClose="true"
+  ></cnh-inline-message>
+
+  <cnh-inline-message
+    (close)="closeWarningMessage()"
+    (primaryAction)="resetWarningMessage()"
+    (secondaryAction)="closeWarningMessage()"
+    *ngIf="isWarningMessageVisible && hasActiveRevision"
+    class="warning-margin"
+    [message]="reassignmentWarningMessage"
+    mode="multi-line"
+    primaryLabel="Reset"
+    secondaryLabel="Cancel"
+    showClose="true"
+    status="warning"
+    [title]="'The list of ' + productType + ' has been changed.'"
+  ></cnh-inline-message>
+
+  <button
+    cnh-button
+    *ngIf="form?.value.assignmentEntities?.length > 0"
+    priority="secondary"
+    class="button-margin"
+    [disabled]="isUniversal || action === 'view'"
+    (click)="removeAllItem()"
+  >
+    Remove All
+  </button>
+  <div class="item-container">
+    <ng-container *ngFor="let item of form?.value.assignmentEntities">
+      <cnh-card
+        [ngClass]="isPCMXOrPCMRDevice ? 'card-l-size' : 'card-s-size'"
+        [showHeader]="false"
+        [showFooter]="false"
+        [miniCard]="isUniversal || action === 'view' ? false : true"
+        (removed)="removeItem(item)"
+      >
+        <div card-body class="item-body">
+          <div class="item-body-left-text" [pTooltip]="item.name">
+            {{ item.name.length > 19 ? (item.name | slice : 0 : 19) + '...' : item.name }}
+          </div>
+          <div class="right-item-container" *ngIf="isPCMXOrPCMRDevice">
+            <label class="text-body2-bold right-item-container-text">livestream</label>
+            <div class="right-item-container-section">
+              <label class="toggle-text">off</label>
+              <p-inputSwitch
+                [id]="item.name"
+                [disabled]="action === 'view'"
+                [(ngModel)]="item.livestreamMode"
+                (onChange)="onToggle($event, item)"
+              >
+              </p-inputSwitch>
+              <label class="toggle-text">on</label>
+            </div>
+          </div>
+        </div>
+      </cnh-card>
+    </ng-container>
+  </div>
+</div>

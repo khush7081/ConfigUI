@@ -1,0 +1,61 @@
+<cnh-dialog #profileImportDialogRef class="import-paramconfig-dialog">
+  <div cnh-dialog-header>Import Data</div>
+  <div cnh-dialog-content>
+    <div id="steps-container" class="container">
+      <cnh-steps #stepsRef [linear]="form.invalid">
+        <cnh-step label="Profile Selection" [stepControl]="form.controls.configuration">
+          <cpm-profile-selection [form]="form" [configurationIdList]="configurationIdList"> </cpm-profile-selection>
+        </cnh-step>
+        <cnh-step [stepControl]="(form.controls.canFile || form.controls.signalFile) && form.controls.parameters">
+          <ng-template cnhStepLabel>Upload File</ng-template>
+          <ng-template cnhStepContent>
+            <cpm-upload-param [form]="form"> </cpm-upload-param>
+          </ng-template>
+        </cnh-step>
+        <cnh-step>
+          <ng-template cnhStepLabel>Preview Parameters</ng-template>
+          <ng-template cnhStepContent>
+            <cpm-import-param-prev [form]="form"> </cpm-import-param-prev>
+          </ng-template>
+        </cnh-step>
+      </cnh-steps>
+    </div>
+    <div *ngIf="isLoading" class="spinner">
+      <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+    </div>
+  </div>
+  <div cnh-dialog-footer>
+    <div leftContainer>
+      <button (click)="stepsRef.previous()" cnh-button priority="secondary" *ngIf="stepsRef.selectedIndex > 0">
+        Back
+      </button>
+    </div>
+    <div rightContainer>
+      <button cnh-button cnh-dialog-close priority="secondary">Close</button>
+      <button (click)="onProceed()" *ngIf="stepsRef.selectedIndex === 0" cnh-button priority="primary">Proceed</button>
+      <button
+        (click)="onImportDataToPreview(true)"
+        cnh-button
+        [disabled]="form.value.validationErrors.length > 0 || isLoading"
+        *ngIf="stepsRef.selectedIndex === 1"
+      >
+        Preview Parameters
+      </button>
+      <button
+        (click)="bulkCreateConfiguration()"
+        cnh-button
+        *ngIf="stepsRef.selectedIndex === 2"
+        [disabled]="form.value.validationErrors.length > 0 || isLoading"
+      >
+        Import parameters for configuration
+      </button>
+    </div>
+  </div>
+</cnh-dialog>
+
+<cnh-toast
+  [baseZIndex]="2000"
+  [preventOpenDuplicates]="true"
+  key="import-configuration-msg"
+  position="top-center"
+></cnh-toast>

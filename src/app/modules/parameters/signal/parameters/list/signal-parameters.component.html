@@ -1,0 +1,15 @@
+<cpm-ag-grid-template
+  #canParametersGridRef
+  [externalFilters]="externalFilters"
+  [gridConfig]="gridConfig"
+  [gridService]="parametersService.getSignalParameterTemplates"
+></cpm-ag-grid-template>
+
+<cnh-toast
+  #toastRef
+  [baseZIndex]="2000"
+  [preventOpenDuplicates]="true"
+  key="can-list-parameters-msg"
+  position="top-center"
+>
+</cnh-toast>

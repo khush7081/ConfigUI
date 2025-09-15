@@ -1,0 +1,7 @@
+<ng-container *ngIf="isUserDataVisible; else blank">
+  <div class="name">{{ value.firstName }} {{ value.lastName }}</div>
+  <div class="email text-label-sm">{{ value.email }}</div>
+</ng-container>
+<ng-template #blank>
+  <div>—</div>
+</ng-template>

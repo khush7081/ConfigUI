@@ -1,0 +1,35 @@
+.dbc-status {
+  $this: &;
+
+  &--success {
+    border-color: var(--green-50);
+    background-color: var(--green-50);
+    color: var(--green-800);
+
+    &#{$this}--was-modified {
+      border-color: var(--green-300);
+    }
+  }
+
+  &--update-failed {
+    border-color: var(--grey-200);
+    background-color: var(--grey-200);
+    color: var(--grey-800);
+
+    &#{$this}--was-modified {
+      border-color: var(--grey-500);
+    }
+  }
+
+  &--pending {
+    border-color: var(--yellow-100);
+    background-color: var(--yellow-100);
+    color: var(--yellow-900);
+  }
+
+  &--failed {
+    border-color: var(--red-50);
+    background-color: var(--red-50);
+    color: var(--red-500);
+  }
+}

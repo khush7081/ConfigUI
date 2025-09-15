@@ -1,0 +1,35 @@
+<cnh-dialog #parametersImportDialogRef class="parameter-import-dialog">
+  <div cnh-dialog-header>Import Data</div>
+  <div cnh-dialog-content>
+    <cnh-steps #stepsRef linear>
+      <cnh-step [stepControl]="form.controls.parameters" label="Upload File">
+        <cpm-upload-file
+          (fileUploadResult)="fileUpload($event)"
+          (removeFile)="removeFile()"
+          [displayFileUpload]="displayFileUpload"
+          [form]="form"
+          [type]="dialogData.parameterType === 'SIGNAL' ? 'Super Signal' : this.dialogData.parameterType"
+        >
+        </cpm-upload-file>
+      </cnh-step>
+      <cnh-step label="Template">
+        <cpm-import-template
+          *ngIf="isLoading"
+          (canParamSelectionChange)="canParamSelectionChange($event)"
+          [form]="form"
+          [type]="dialogData.parameterType"
+        >
+        </cpm-import-template>
+      </cnh-step>
+    </cnh-steps>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="onProceedWithImport()" *ngIf="stepsRef.selectedIndex === 0" cnh-button priority="primary">
+      Import File
+    </button>
+    <button (click)="onImportData()" *ngIf="stepsRef.selectedIndex === 1" cnh-button>
+      Import Parameters to Template
+    </button>
+  </div>
+</cnh-dialog>

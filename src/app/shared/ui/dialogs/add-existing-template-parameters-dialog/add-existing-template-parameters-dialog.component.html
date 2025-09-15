@@ -1,0 +1,30 @@
+<cnh-dialog class="add-parameters-dialog">
+  <div cnh-dialog-header>
+    Add {{ data.currentParamsType === parametersTypes.can ? 'CAN' : 'Super Signal' }} Parameter(s)
+  </div>
+  <div class="cnh-body-2" cnh-dialog-content>
+    <cnh-input-search-container class="col-4 p-0 mb-3">
+      <input [(ngModel)]="searchValue" pInputText placeholder="Search by parameter name..." type="text" />
+    </cnh-input-search-container>
+    <cpm-ag-grid-template
+      *ngIf="data.currentParamsType === parametersTypes.can"
+      [externalFilters]="externalGridModalFilters"
+      [gridConfig]="canParamsGridConfig"
+      [serviceParam]="filter"
+      [gridService]="parametersService.getCanParameterTemplates"
+      class="params-grid"
+    ></cpm-ag-grid-template>
+    <cpm-ag-grid-template
+      *ngIf="data.currentParamsType === parametersTypes.signal"
+      [externalFilters]="externalGridModalFilters"
+      [gridConfig]="signalParamsGridConfig"
+      [serviceParam]="filter"
+      [gridService]="parametersService.getSignalParameterTemplates"
+      class="params-grid"
+    ></cpm-ag-grid-template>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="saveChanges()" cnh-button>Save Changes</button>
+  </div>
+</cnh-dialog>

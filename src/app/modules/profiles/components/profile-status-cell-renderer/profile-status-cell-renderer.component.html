@@ -1,0 +1,17 @@
+<cnh-chip
+  *ngIf="artifact?.status"
+  size="sm"
+  [label]="artifact?.status"
+  class="profile-status"
+  [ngClass]="{
+    'profile-status--was-modified': !!artifact?.wasModifiedContent,
+    'profile-status--active': artifact?.status === 'Active',
+    'profile-status--inactive': artifact?.status === 'Inactive',
+    'profile-status--draft': artifact?.status === 'Draft',
+    'profile-status--empty': artifact?.status === 'Empty',
+    'profile-status--incomplete': artifact?.status === 'Incomplete',
+    'profile-status--pending': artifact?.status === 'Pending',
+  }"
+  [pTooltip]="tooltipMessage"
+  [tooltipPosition]="'bottom'"
+></cnh-chip>

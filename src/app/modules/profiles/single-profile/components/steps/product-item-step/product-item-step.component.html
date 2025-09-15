@@ -1,0 +1,71 @@
+<div class="header-group">
+  <div class="parameters-step-tabs header-group__tab">
+    <label class="text-body-bold">Search By:</label>
+    <label class="text-subtitle">Tech Type</label>
+    <p-inputSwitch
+      id="product-type"
+      *ngIf="isPCMXOrPCMRDevice"
+      [(ngModel)]="searchBy"
+      name="productType"
+      (onChange)="onToggle($event)"
+    ></p-inputSwitch>
+    <label class="text-subtitle" *ngIf="isPCMXOrPCMRDevice">VIN</label>
+  </div>
+
+  <div class="header-group__button">
+    <cnh-input-search-container class="input-search-container">
+      <input
+        [disabled]="generalInfoForm.value.isUniversal"
+        pInputText
+        [placeholder]="inputSearchPlaceHolder"
+        type="text"
+        [(ngModel)]="searchItems"
+        name="productName"
+      />
+    </cnh-input-search-container>
+
+    <button
+      cnh-button
+      priority="secondary"
+      (click)="searchProductItem()"
+      [disabled]="generalInfoForm.value.isUniversal"
+    >
+      Search
+    </button>
+
+    <button
+      cnh-button
+      (click)="importData()"
+      priority="secondary"
+      iconLeft="download"
+      appFeatureToggle
+      [featureName]="'PRODUCTTYPES'"
+      [type]="'IMPORT'"
+      [disabled]="generalInfoForm.value.isUniversal"
+    >
+      Import Data
+    </button>
+
+    <button
+      *ngIf="form.value.assignmentEntities.length"
+      cnh-button
+      type="button"
+      priority="transparent"
+      class="pl-4"
+      [disabled]="generalInfoForm.value.isUniversal"
+    >
+      {{# form.value.assignmentEntities.length !}}
+      {{# form.value.assignmentEntities.length > 1 ? ' Items' : 'Item' !}} Selected
+    </button>
+  </div>
+
+  <div class="divider-block">
+    <div class="divider"></div>
+    <cpm-product-item
+      [form]="form"
+      [deviceType]="generalInfoForm.getRawValue().deviceType"
+      [type]="selectedProductType"
+      [isUniversal]="generalInfoForm.value.isUniversal"
+    ></cpm-product-item>
+  </div>
+</div>

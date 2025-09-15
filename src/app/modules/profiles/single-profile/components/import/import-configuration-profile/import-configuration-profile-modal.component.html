@@ -1,0 +1,122 @@
+<cnh-dialog>
+  <div cnh-dialog-header>
+    <ng-container *ngIf="openedFrom === 'importEdit'; else importCreateHeader">
+      Import {{ DeviceTypeLabel }}
+      <span *ngIf="form.get('name')?.value"> ({{ form.get('name')?.value }}) </span>
+    </ng-container>
+    <ng-template #importCreateHeader> Import Configuration </ng-template>
+  </div>
+  <form [formGroup]="form" autocomplete="off" class="import-dbc-form" cnh-dialog-content>
+    <div class="form-body">
+      <div class="form-row" *ngIf="openedFrom !== 'importEdit'">
+        <cnh-form-field class="form-field">
+          <label for="device-type">Software Type<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            id="software-type"
+            [options]="deviceTypes"
+            formControlName="deviceType"
+            styleClass="w-full"
+            ngDefaultControl
+          ></p-dropdown>
+        </cnh-form-field>
+        <cnh-form-field *ngIf="isPCM_RIOT" class="form-field">
+          <label for="ConfigurationName">Configuration Name<span class="required-field">&nbsp;*</span></label>
+          <input
+            class="w-full"
+            formControlName="name"
+            id="ConfigurationName"
+            pInputText
+            placeholder="Enter any string"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('name')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="form-row" *ngIf="openedFrom !== 'importEdit'">
+        <cnh-form-field *ngIf="isPCM_RIOT" class="form-field">
+          <label for="minSoftwareVersion">Min Software Version</label>
+          <input
+            class="w-full"
+            formControlName="minSoftwareVersion"
+            id="minSoftwareVersion"
+            pInputText
+            placeholder="Expected format: XX.XX.XX.XXXXX"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('minSoftwareVersion')"></cpm-field-errors>
+        </cnh-form-field>
+
+        <cnh-form-field *ngIf="isPCM_RIOT" class="form-field">
+          <label for="description">Description </label>
+          <input
+            class="w-full"
+            formControlName="description"
+            id="description"
+            pInputText
+            placeholder="Enter description"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('description')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+
+      <span [ngClass]="{ 'padding-top-class': openedFrom === 'importEdit' }">{{ emportInstructionMessage }}</span>
+
+      <ng-container *ngFor="let config of ALLOWED_CONFIGS[form.value.deviceType]">
+        <div class="file-area">
+          <label [for]="config + 'File'" class="text-body-bold label-align">
+            {{ fileUploadMeta[config].label }}
+            <span *ngIf="fileUploadMeta[config].required" class="required-field">&nbsp;*</span>
+          </label>
+          <cpm-drag-and-drop-file
+            [imgVisible]="false"
+            (fileUpload)="onFileUpload(getFormControlKey(config), $event)"
+            *ngIf="!form.value[getFormControlKey(config)]"
+            [isMissing]="
+              form.controls[getFormControlKey(config)].touched && form.controls[getFormControlKey(config)].invalid
+            "
+            format="json"
+            [size]="10485760"
+            class="custom-drop-area"
+            [toastKey]="'drag-drop-toast-' + config"
+          ></cpm-drag-and-drop-file>
+          <div *ngIf="form.value[getFormControlKey(config)]" class="file-container">
+            <cpm-file-item
+              (delete)="onDeleteFile(config)"
+              [file]="form.value[getFormControlKey(config)]"
+              iconSrc="./assets/svg/JSON.svg"
+            ></cpm-file-item>
+          </div>
+        </div>
+      </ng-container>
+
+      <div *ngIf="isLoading" class="spinner">
+        <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+      </div>
+    </div>
+  </form>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="proceed()" cnh-button priority="primary" [disabled]="isLoading">Proceed</button>
+  </div>
+</cnh-dialog>
+
+<ng-template #validationErrorsDialogRef>
+  <cnh-dialog>
+    <div *ngIf="validationErrors.length">
+      <div cnh-dialog-header>Validation Errors</div>
+      <div cnh-dialog-content class="grid-padding">
+        <cpm-ag-grid-template
+          [gridConfig]="gridConfig"
+          [rowData]="validationErrors"
+          class="validation-grid"
+        ></cpm-ag-grid-template>
+      </div>
+    </div>
+    <div cnh-dialog-content class="footer-message">Configuration has been created. Do you want to discard it?</div>
+    <div cnh-dialog-footer>
+      <button cnh-button cnh-dialog-close priority="secondary" (click)="close()">Close</button>
+      <button (click)="discard(configId)" cnh-button priority="primary">discard</button>
+    </div>
+  </cnh-dialog>
+</ng-template>

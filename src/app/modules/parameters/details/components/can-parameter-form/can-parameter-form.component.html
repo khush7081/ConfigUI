@@ -1,0 +1,597 @@
+<div [class]="{ 'parameter-form-modal': modal }" class="parameter-form d-flex">
+  <form [formGroup]="form" autocomplete="off" class="edit-block">
+    <section class="general-info">
+      <div class="section-title cnh-heading-2">1. General Information</div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-name">Parameter Name<span class="required-field">&nbsp;*</span></label>
+          <input
+            class="w-full"
+            formControlName="name"
+            id="parameter-name"
+            pInputText
+            placeholder="Enter any string"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('name')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-display-name"
+            >Display Name<span class="required-field" *ngIf="deviceType === 'PCM_X'">&nbsp;*</span></label
+          >
+          <input
+            class="w-full"
+            formControlName="displayName"
+            id="parameter-display-name"
+            pInputText
+            placeholder="Enter any string"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('displayName')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-family-code">Family Code<span class="required-field">&nbsp;*</span></label>
+          <p-autoComplete
+            (completeMethod)="searchFamilyCodes($event)"
+            formControlName="familyCode"
+            id="parameter-family-code"
+            [completeOnFocus]="true"
+            [dropdown]="true"
+            [showEmptyMessage]="true"
+            [suggestions]="filteredFamilyCodes"
+            placeholder="Select family code"
+            styleClass="w-full"
+          ></p-autoComplete>
+          <cpm-field-errors [control]="form.get('familyCode')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-line">Line (BUS)<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="lines"
+            formControlName="line"
+            id="parameter-line"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select line"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('line')"></cpm-field-errors>
+        </cnh-form-field>
+        <div class="field-inputswitch" *ngIf="!isPCMDevice">
+          <p-inputSwitch
+            (onChange)="onChangeComplexIO($event)"
+            formControlName="complexIo"
+            id="complex-io"
+          ></p-inputSwitch>
+          <label for="complex-io">Complex I/O</label>
+        </div>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-group">Parameter Group<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="parameterGroups"
+            formControlName="parameterGroup"
+            id="parameter-group"
+            placeholder="Select parameter group"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('parameterGroup')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-report-type">Report Type<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            [options]="reportTypes"
+            optionLabel="label"
+            optionValue="value"
+            formControlName="reportType"
+            id="parameter-report-type"
+            placeholder="Select report type"
+            styleClass="w-full"
+            (onChange)="onReportTypeChange($event)"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('reportType')"></cpm-field-errors>
+        </cnh-form-field>
+
+        <div *ngIf="isReportTypeHist" class="sep-row mb-4">
+          <cnh-fieldset [toggleable]="true" legend="Histogram Values">
+            <cpm-ag-grid-template [gridConfig]="histValuesGridConfig" [rowData]="histValues"></cpm-ag-grid-template>
+          </cnh-fieldset>
+        </div>
+
+        <cnh-form-field class="form-field" *ngIf="isReportTypeCount">
+          <label for="parameter-condition">Condition</label>
+          <p-dropdown
+            [options]="countCondition"
+            formControlName="condition"
+            id="parameter-condition"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select condition"
+            styleClass="w-full"
+          ></p-dropdown>
+        </cnh-form-field>
+
+        <cnh-form-field class="form-field" *ngIf="isReportTypeCount">
+          <label for="parameter-count-value">Value</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'value')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="value"
+            id="parameter-count-value"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+        </cnh-form-field>
+
+        <cnh-form-field class="form-field">
+          <label for="parameter-visibility-status">Visibility Status</label>
+          <p-dropdown
+            [options]="visibilityStatuses"
+            formControlName="visibility"
+            id="parameter-visibility-status"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select visibility status"
+            styleClass="w-full"
+          ></p-dropdown>
+        </cnh-form-field>
+      </div>
+      <div class="checkbox-block field-checkbox-standalone">
+        <p-checkbox
+          [binary]="true"
+          formControlName="userVisible"
+          label="User Visible"
+          [pTooltip]="tooltip"
+        ></p-checkbox>
+        <p-checkbox
+          *ngIf="!(modal && !isPCMDevice)"
+          [binary]="true"
+          formControlName="mhVisible"
+          label="MH Visible"
+        ></p-checkbox>
+        <p-checkbox [binary]="true" formControlName="isag" label="Add to AG Report"></p-checkbox>
+        <p-checkbox [binary]="true" formControlName="dashboard" label="Add to Dashboard"></p-checkbox>
+        <p-checkbox
+          [binary]="true"
+          formControlName="measurementTypeEditable"
+          label="Measurement Type Editable"
+        ></p-checkbox>
+        <p-checkbox [binary]="true" formControlName="confidential" label="Confidential"></p-checkbox>
+      </div>
+    </section>
+    <section class="technical-data">
+      <div class="section-title cnh-heading-2">2. Technical Data</div>
+      <div [hidden]="!form.get('complexIo')?.value" class="mb-4">
+        <cnh-fieldset [toggleable]="true" legend="Translations">
+          <ng-template #headerDescription>
+            <span class="cnh-heading-3 required-field">*</span>
+          </ng-template>
+          <cpm-ag-grid-template
+            [gridConfig]="engineeredValuesGridConfig"
+            [rowData]="engineeredValues"
+          ></cpm-ag-grid-template>
+        </cnh-fieldset>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-message">Message<span class="required-field">&nbsp;*</span></label>
+          <input
+            class="w-full"
+            formControlName="canmsgid"
+            id="parameter-message"
+            pInputText
+            placeholder="Enter hexadecimal value"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('canmsgid')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-message-id-mask">Message ID Mask<span class="required-field">&nbsp;*</span></label>
+          <input
+            class="w-full"
+            formControlName="canmsgidmask"
+            id="parameter-message-id-mask"
+            pInputText
+            placeholder="Enter hexadecimal value"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('canmsgidmask')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-data-filter">Data Filter</label>
+          <input
+            class="w-full"
+            formControlName="datafilter"
+            id="parameter-data-filter"
+            pInputText
+            placeholder="Enter hexadecimal value"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('datafilter')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-data-filter-mask">Data Filter Mask</label>
+          <input
+            class="w-full"
+            formControlName="datafiltermask"
+            id="parameter-data-filter-mask"
+            pInputText
+            placeholder="Enter hexadecimal value"
+            type="text"
+          />
+          <cpm-field-errors [control]="form.get('datafiltermask')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-resolution"
+            >Resolution/Bit<span *ngIf="!form.get('complexIo')?.value" class="required-field">&nbsp;*</span></label
+          >
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'resolution')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter any number"
+            formControlName="resolution"
+            id="parameter-resolution"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('resolution')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-offset"
+            >Offset<span *ngIf="!form.get('complexIo')?.value" class="required-field">&nbsp;*</span></label
+          >
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'offset')"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            formControlName="offset"
+            id="parameter-offset"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('offset')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field *ngIf="form.get('complexIo')?.value" class="form-field">
+          <label for="parameter-input-type">Input Type<span class="required-field">&nbsp;*</span></label>
+          <p-dropdown
+            (onChange)="onChangeInputType($event)"
+            [options]="inputTypes"
+            formControlName="inputType"
+            id="parameter-input-type"
+            placeholder="Select input type"
+            styleClass="w-full"
+          ></p-dropdown>
+          <cpm-field-errors [control]="form.get('inputType')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-start-bit"
+            >Start Bit<span
+              *ngIf="form.controls.startbit.enabled || !form.get('complexIo')?.value"
+              class="required-field"
+              >&nbsp;*</span
+            ></label
+          >
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'startbit')"
+            [max]="startBitRange.max"
+            [min]="startBitRange.min"
+            [pTooltip]="
+              form.controls.startbit.disabled ? 'Start Bit should remain 0 for GPS_SPEED or BATTERY_VOLTAGE' : ''
+            "
+            placeholder="Enter positive number"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            styleClass="w-full"
+            tooltipPosition="bottom"
+            formControlName="startbit"
+            id="parameter-start-bit"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('startbit')"></cpm-field-errors>
+          <small *ngIf="form.value.inputType && form.get('startbit')!.errors?.max" class="required-field"
+            >When inputType = "RAW_xxx", value should be (0..7)</small
+          >
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-bit-length"
+            >Bit Length<span *ngIf="!form.get('complexIo')?.value" class="required-field">&nbsp;*</span></label
+          >
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'bitlen')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="bitlen"
+            id="parameter-bit-length"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('bitlen')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-minimum">Minimum<span class="required-field">&nbsp;*</span></label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'min')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter any number"
+            formControlName="min"
+            id="parameter-minimum"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('min')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-maximum">Maximum<span class="required-field">&nbsp;*</span></label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'max')"
+            [maxFractionDigits]="20"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter any number"
+            formControlName="max"
+            id="parameter-maximum"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('max')"></cpm-field-errors>
+        </cnh-form-field>
+      </div>
+      <div class="checkbox-block field-checkbox-standalone">
+        <p-checkbox [binary]="true" formControlName="intel" label="Intel"></p-checkbox>
+        <p-checkbox [binary]="true" formControlName="signed" label="Is Signed"></p-checkbox>
+        <p-checkbox
+          (onChange)="onChangePGNRequest($event)"
+          [binary]="true"
+          formControlName="enablePGNRequest"
+          label="Enable PGN Request"
+        ></p-checkbox>
+        <cnh-form-field labelPosition="left">
+          <label [class]="{ 'disabled-label': !form.value.enablePGNRequest }" for="parameter-pgn-request-period"
+            >PGN Request Period MS</label
+          >
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'pgnRequestPeriodMs')"
+            [min]="0"
+            [showButtons]="true"
+            [size]="5"
+            [useGrouping]="false"
+            alignText="left"
+            formControlName="pgnRequestPeriodMs"
+            id="parameter-pgn-request-period"
+          ></cnh-input-number>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-sampling-period">Sampling Period</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'samplingPeriod')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="samplingPeriod"
+            id="parameter-sampling-period"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+          <cpm-field-errors [control]="form.get('samplingPeriod')"></cpm-field-errors>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-tx-period-sec">MH TX Period (seconds)</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'txPeriodSec')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="txPeriodSec"
+            id="parameter-tx-period-sec"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row" *ngIf="form.value.reportType === 'mavg'">
+        <cnh-form-field class="form-field">
+          <label for="parameter-mavg-min-samples">Min Samples<span class="required-field">&nbsp;*</span></label>
+
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'minSamples')"
+            [min]="1"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="minSamples"
+            id="parameter-mavg-min-samples"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-mavg-max-samples">Max Samples<span class="required-field">&nbsp;*</span></label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'maxSamples')"
+            [min]="1"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="maxSamples"
+            id="parameter-mavg-max-samples"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+        </cnh-form-field>
+      </div>
+      <div class="fields-row">
+        <cnh-form-field class="form-field">
+          <label for="parameter-raw-unit-code">Raw Unit Code</label>
+          <input
+            class="w-full"
+            formControlName="unitCode"
+            id="parameter-raw-unit-code"
+            pInputText
+            placeholder="Enter any string or symbol"
+            type="text"
+          />
+        </cnh-form-field>
+        <cnh-form-field class="form-field">
+          <label for="parameter-dlc">DLC</label>
+          <cnh-input-number
+            (onInput)="updateNumericField($event, 'dlc')"
+            [min]="0"
+            [showButtons]="true"
+            [useGrouping]="false"
+            alignText="left"
+            class="w-full"
+            placeholder="Enter positive number"
+            formControlName="dlc"
+            id="parameter-dlc"
+            inputStyleClass="w-full"
+          ></cnh-input-number>
+        </cnh-form-field>
+      </div>
+      <cnh-form-field class="form-field">
+        <label>Value Type</label>
+        <p-radioButton
+          (onClick)="onChangeValueType('Numeric')"
+          class="mr-4"
+          formControlName="valueType"
+          label="Numeric"
+          name="valueType"
+          value="Numeric"
+        ></p-radioButton>
+        <p-radioButton
+          (onClick)="onChangeValueType('Text')"
+          formControlName="valueType"
+          label="Text"
+          name="valueType"
+          value="Text"
+        ></p-radioButton>
+      </cnh-form-field>
+      <ng-container *ngIf="form.value.valueType === 'Numeric'">
+        <div class="mb-4">
+          <cnh-fieldset [toggleable]="true" legend="Encoded Values">
+            <cpm-ag-grid-template
+              (cellValueChanged)="updateEncodedValues($event)"
+              [gridConfig]="encodedValuesGridConfig"
+              [rowData]="encodedValues"
+            ></cpm-ag-grid-template>
+          </cnh-fieldset>
+        </div>
+        <cnh-fieldset [toggleable]="true" legend="Display Unit Codes">
+          <div [class]="{ 'unit-codes-block_modal-mode': modal }" class="unit-codes-block">
+            <cnh-form-field>
+              <label for="parameter-metmu">MetMu</label>
+              <input
+                (input)="updateUnitCodes($event, 'MET')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['MET'] || ''"
+                class="w-full"
+                id="parameter-metmu"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+            <cnh-form-field>
+              <label for="parameter-impmu">ImpMu</label>
+              <input
+                (input)="updateUnitCodes($event, 'IMP')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['IMP'] || ''"
+                class="w-full"
+                id="parameter-impmu"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+            <cnh-form-field>
+              <label for="parameter-engmu">EngMu</label>
+              <input
+                (input)="updateUnitCodes($event, 'ENG')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['ENG'] || ''"
+                class="w-full"
+                id="parameter-engmu"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+            <cnh-form-field>
+              <label for="parameter-metconv">MetConv</label>
+              <input
+                (input)="updateUnitCodes($event, 'MET_CONV')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['MET_CONV'] || ''"
+                class="w-full"
+                id="parameter-metconv"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+            <cnh-form-field>
+              <label for="parameter-impconv">ImpConv</label>
+              <input
+                (input)="updateUnitCodes($event, 'IMP_CONV')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['IMP_CONV'] || ''"
+                class="w-full"
+                id="parameter-impconv"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+            <cnh-form-field>
+              <label for="parameter-engconv">EngConv</label>
+              <input
+                (input)="updateUnitCodes($event, 'ENG_CONV')"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="form.value.displayUnitCodes['ENG_CONV'] || ''"
+                class="w-full"
+                id="parameter-engconv"
+                pInputText
+                type="text"
+              />
+            </cnh-form-field>
+          </div>
+        </cnh-fieldset>
+      </ng-container>
+    </section>
+  </form>
+  <cpm-param-pre-view
+    [deviceType]="deviceType"
+    [modal]="modal"
+    [parameter]="form.value"
+    [reviewFormDataMode]="true"
+    class="param-pre-view"
+  ></cpm-param-pre-view>
+</div>

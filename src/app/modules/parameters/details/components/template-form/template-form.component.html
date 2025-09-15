@@ -1,0 +1,104 @@
+<form [formGroup]="templateForm" autocomplete="off" class="template-form">
+  <div class="flex-row text-body2-medium">
+    <cnh-form-field class="form-field">
+      <label for="templateName">Template Name<span class="required-field">&nbsp;*</span></label>
+      <input
+        pInputText
+        class="w-full"
+        type="text"
+        id="templateName"
+        formControlName="templateName"
+        placeholder="Template name"
+      />
+      <cpm-field-errors [control]="templateForm.get('templateName')"></cpm-field-errors>
+    </cnh-form-field>
+    <cnh-form-field class="form-field">
+      <label for="description"
+        >Description
+        <cnh-icon
+          class="icon"
+          name="info"
+          pTooltip="Add details about template usage: tech types,..."
+          size="sm"
+        ></cnh-icon>
+      </label>
+      <input
+        pInputText
+        class="w-full"
+        type="text"
+        id="description"
+        formControlName="description"
+        placeholder="Description text"
+      />
+    </cnh-form-field>
+  </div>
+</form>
+<section class="template-form-content">
+  <div class="cnh-heading-2 parameters-label">{{ type }} Parameters ({{ templateForm.value.parameters.length }})</div>
+  <cpm-empty-view
+    *ngIf="!templateForm.value.parameters.length; else paramsGrid"
+    [actionText]="readonlyMode ? '' : 'Click the button below in order to add first one'"
+    class="empty-view"
+    imagePath="../../../../assets/svg/sliders.svg"
+    labelText="There are no selected {{ type }} parameters"
+  >
+    <cpm-split-button
+      (leftButtonClick)="openParamsModal()"
+      [model]="paramsMenuItems"
+      label="Add Parameter(s)"
+    ></cpm-split-button>
+  </cpm-empty-view>
+  <ng-template #paramsGrid>
+    <cpm-split-button
+      (leftButtonClick)="openParamsModal()"
+      *ngIf="!readonlyMode"
+      [model]="paramsMenuItems"
+      label="Add Parameter(s)"
+    ></cpm-split-button>
+    <cpm-ag-grid-template
+      [class]="{
+        'params-grid': true,
+        'params-grid-readonly': readonlyMode
+      }"
+      [gridConfig]="canParamsGridConfig"
+      [rowData]="templateForm.value.parameters"
+      *ngIf="type.toUpperCase() === 'CAN'"
+    ></cpm-ag-grid-template>
+    <cpm-ag-grid-template
+      [class]="{
+        'params-grid': true,
+        'params-grid-readonly': readonlyMode
+      }"
+      [gridConfig]="signalParamsGridConfig"
+      [rowData]="templateForm.value.parameters"
+      *ngIf="type.toUpperCase() === 'SUPER SIGNAL'"
+    ></cpm-ag-grid-template>
+  </ng-template>
+</section>
+
+<ng-template #uploadFileDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>Import Data</div>
+    <div cnh-dialog-content>
+      <cpm-upload-file
+        (fileUploadResult)="fileUpload($event)"
+        (removeFile)="removeFile()"
+        [displayFileUpload]="displayFileUpload"
+        [form]="form"
+        [type]="type"
+      ></cpm-upload-file>
+    </div>
+    <div cnh-dialog-footer>
+      <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button (click)="onImportData()" cnh-button>Import Data</button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+
+<cnh-toast #editTemplateToastRef key="delete-template-toast" position="top-center">
+  <ng-template let-message pTemplate="footer">
+    <button (click)="undoDeletion(editTemplateToastRef, message.data)" class="cnh-toast-undo-button" cnh-button>
+      Undo
+    </button>
+  </ng-template>
+</cnh-toast>

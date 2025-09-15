@@ -1,0 +1,37 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px);
+  padding: 24px 32px 32px;
+}
+.catalog-page {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  &-header {
+    display: flex;
+    align-items: center;
+    &-text {
+      margin-right: 16px;
+    }
+  }
+  .right-panel {
+    display: flex;
+    &__search {
+      width: 280px;
+    }
+    &__button {
+      margin-left: 24px;
+    }
+  }
+}
+
+.cnh-chip {
+  background-color: var(--green-50) !important;
+  color: var(--green-800) !important;
+}
+
+.cnh-chip__pending {
+  background-color: var(--yellow-100) !important;
+  color: var(--yellow-900) !important;
+}

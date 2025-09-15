@@ -1,0 +1,98 @@
+<div class="general-info">
+  <form [formGroup]="generalInfoForm" autocomplete="off" class="general-info-form">
+    <div class="flex-row col-6 justify-content-between">
+      <cnh-form-field class="form-field">
+        <label for="profile-name">Configuration Name <span class="required-field">&nbsp;*</span> </label>
+        <input
+          class="w-full"
+          formControlName="name"
+          id="profile-name"
+          pInputText
+          placeholder="Enter configuration name"
+          type="text"
+        />
+        <div *ngIf="generalInfoForm.errors?.loadingError" class="spinner">
+          <cnh-progress-spinner size="md"></cnh-progress-spinner>
+        </div>
+        <cpm-field-errors [control]="generalInfoForm.get('name')"></cpm-field-errors>
+      </cnh-form-field>
+      <cnh-form-field class="form-field">
+        <label for="device-type">Software Type <span class="required-field">&nbsp;*</span></label>
+        <p-dropdown
+          [options]="deviceTypes"
+          appendTo="body"
+          formControlName="deviceType"
+          id="device-type"
+          placeholder="Select item"
+          styleClass="w-full"
+          (onChange)="onChangeDeviceType($event)"
+        ></p-dropdown>
+        <cpm-field-errors [control]="generalInfoForm.get('deviceType')"></cpm-field-errors>
+      </cnh-form-field>
+    </div>
+    <div class="flex-row col-6 justify-content-between">
+      <cnh-form-field class="form-field" *ngIf="!isPCMXOrPCMRDevice">
+        <div class="field-inputswitch">
+          <p-inputSwitch
+            class="inputswitch"
+            (onChange)="onChangeUniversalConfiguration($event)"
+            formControlName="isUniversal"
+            id="Universal-Configuration"
+          ></p-inputSwitch>
+          <label
+            for="Universal-Configuration"
+            pTooltip="Switched on option implies that this configuration will be assigned to all tech types, that don't have particular configuration, and will include all possible profiles for this software type."
+          >
+            Make configuration universal</label
+          >
+        </div>
+      </cnh-form-field>
+    </div>
+    <div class="flex-row col-6 justify-content-between">
+      <cnh-form-field class="form-field-comment mb-1">
+        <label for="description">Description</label>
+        <cnh-textarea-container>
+          <textarea
+            [maxlength]="300"
+            [rows]="4"
+            class="textarea"
+            formControlName="description"
+            id="description"
+            pInputTextarea
+            placeholder="Enter description"
+          ></textarea>
+        </cnh-textarea-container>
+        <cpm-field-errors [control]="generalInfoForm.get('description')"></cpm-field-errors>
+      </cnh-form-field>
+    </div>
+
+    <div class="flex-row col-6 justify-content-between" *ngIf="isPCMXOrPCMRDevice">
+      <cnh-form-field class="form-field">
+        <label for="profile-swversion">Minimum Device Software Version</label>
+        <input
+          class="w-full"
+          formControlName="minSoftwareVersion"
+          id="profile-swversion"
+          pInputText
+          placeholder="Expected format: XX.XX.XX.XXXXX"
+          type="text"
+        />
+        <cpm-field-errors [control]="generalInfoForm.get('minSoftwareVersion')"></cpm-field-errors>
+      </cnh-form-field>
+    </div>
+
+    <div class="flex-row col-6 justify-content-between" *ngIf="!isPCMXOrPCMRDevice">
+      <cnh-form-field class="form-field">
+        <label for="fault-catalog">Fault Catalog</label>
+        <p-dropdown
+          [options]="faultCatalogList"
+          appendTo="body"
+          formControlName="faultCatalog"
+          id="fault-catalog"
+          placeholder="Select item"
+          styleClass="w-full"
+        ></p-dropdown>
+      </cnh-form-field>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,28 @@
+<div (fileDropped)="onFileDropped($event)" [class.file-required]="isMissing" appDnd class="drop-area">
+  <input
+    #inputFileRef
+    (change)="fileBrowseHandler($event)"
+    [accept]="'.' + format"
+    [multiple]="multipleFilesAllowed ? 'multiple' : ''"
+    [size]="size || 10000000"
+    class="input-file"
+    id="inputFileRef"
+    type="file"
+  />
+  <img *ngIf="imgVisible" alt="cnh-import-file" src="./assets/svg/cnh-import-file.svg" />
+  <div class="action-text cnh-body-1">
+    Drag and drop file here or
+    <button (click)="inputFileRef.click()" class="action-text-button" cnh-button priority="secondary">
+      Select File
+    </button>
+  </div>
+  <div class="file-details cnh-body-2">
+    Upload file in {{ format | fileFormat }} format.
+    <span *ngIf="size">Maximum file size: {{ formatSize }}</span>
+  </div>
+</div>
+<div *ngIf="isMissing" class="error-message text-body2">
+  File is missing. Please upload file to continue import process.
+</div>
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" [key]="toastKey" position="top-center"> </cnh-toast>

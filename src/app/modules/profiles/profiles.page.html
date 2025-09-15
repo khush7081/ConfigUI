@@ -1,0 +1,186 @@
+<!-- BEGIN page heading-->
+<div class="profiles-page-heading">
+  <h1 class="profiles-page-heading__title text-h1">Configurations</h1>
+
+  <!-- BEGIN interaction panel -->
+  <div class="profiles-page-heading__interaction-panel interaction-panel">
+    <cnh-search-container>
+      <cnh-form-field class="interaction-panel__searchfilter">
+        <p-dropdown
+          [options]="filterFields"
+          optionLabel="label"
+          optionValue="value"
+          (onChange)="onChangeSearchType($event)"
+        >
+        </p-dropdown>
+      </cnh-form-field>
+
+      <cnh-input-search-container>
+        <input
+          [formControl]="searchValue"
+          pInputText
+          placeholder="Search by {{selectedFilter}}"
+          type="text"
+          class="interaction-panel__search"
+        />
+      </cnh-input-search-container>
+    </cnh-search-container>
+
+    <div class="interaction-panel__configButtons">
+      <cpm-split-button
+        *appHasPermission="[permissions.CONFIGURATIONS_CREATE]"
+        (leftButtonClick)="importData()"
+        [model]="importMenuItems"
+        label="Import"
+      ></cpm-split-button>
+      <button
+        *appHasPermission="[permissions.CONFIGURATIONS_CREATE]"
+        cnh-button
+        priority="primary"
+        (click)="createProfile()"
+      >
+        Create Configuration
+      </button>
+    </div>
+  </div>
+  <!-- END interaction panel -->
+</div>
+<!-- END page heading -->
+
+<cpm-ag-grid-template
+  class="configurations-grid"
+  #ProfilesGrid
+  [externalFilters]="externalFilters"
+  [serviceParam]="advancedFiltersModel"
+  [gridConfig]="gridConfig"
+  [gridService]="profilesService.getConfigurations"
+>
+</cpm-ag-grid-template>
+
+<!-- BEGIN edit confirmation modal-->
+<ng-template #confirmEditConfigDialogRef let-dialogRef="dialogRef">
+  <cnh-dialog>
+    <div cnh-dialog-header>Edit Configuration Version</div>
+    <div cnh-dialog-content>
+      Are you sure you want to edit the revision V{{this.currentRevision?.version}} of the configuration
+      <span class="text-body2-bold">{{this.currentConfig?.name}}</span>?
+      <div *ngIf="checkCompletedProfileStatus(this.currentRevision!)">
+        If you proceed a new version will be created.
+      </div>
+    </div>
+    <div cnh-dialog-footer>
+      <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+      <button
+        (click)="navigateToProfileDetails(dialogRef?.config?.data?.isContextMenu)"
+        cnh-button
+        cnh-dialog-close
+        priority="primary"
+      >
+        Yes, Proceed
+      </button>
+    </div>
+  </cnh-dialog>
+</ng-template>
+<!-- END edit confirmation modal-->
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" key="update-profile-msg" position="top-center">
+</cnh-toast>
+
+<!-- BEGIN export revisions menu-->
+<ng-template #revisionsExportMenuRef>
+  <ng-container *ngIf="isArtifacts">
+    <cnh-menu cdkMenu class="revision-export-menu">
+      <div cnh-menu-group-title>Export version</div>
+
+      <ng-container *ngIf="revisionExportService.revisionsLoaded$ | async; else menuSpinner">
+        <ng-container *ngFor="let revision of revisionExportService.revisions$ | async">
+          <button cnh-menu-item cdkMenuItem [cdkMenuTriggerFor]="fileNameMenuRef">
+            {{ isRevisionMarkedAsDraft(revision.artifacts) ? 'Draft' : 'V' + revision.version }}
+          </button>
+
+          <ng-template #fileNameMenuRef>
+            <cnh-menu cdkMenu>
+              <button
+                cnh-menu-item
+                cdkMenuItem
+                (click)="exportArtifact(currentConfig, revision, undefined, 'zip', 'application/zip', 'blob', true)"
+              >
+                {{currentConfig?.name}}-V{{revision.version}}.zip
+              </button>
+            </cnh-menu>
+          </ng-template>
+        </ng-container>
+      </ng-container>
+
+      <ng-template #menuSpinner>
+        <cnh-progress-spinner class="revision-export-menu__spinner"></cnh-progress-spinner>
+      </ng-template>
+    </cnh-menu>
+  </ng-container>
+</ng-template>
+<!-- END export revisions menu-->
+
+<!-- BEGIN export revision menu-->
+<ng-template #revisionExportMenuRef>
+  <ng-container *ngIf="currentRevision?.artifacts">
+    <cnh-menu cdkMenu>
+      <div cnh-menu-group-title>Export to</div>
+
+      <ng-container *ngFor="let artifact of currentRevision?.artifacts">
+        <button cnh-menu-item cdkMenuItem [cdkMenuTriggerFor]="exportRevisionMenuRef">
+          {{artifact.type === 'METRICS' ? 'TELEMETRY' : artifact.type}}
+        </button>
+
+        <ng-template #exportRevisionMenuRef>
+          <cnh-menu cdkMenu>
+            <button
+              cnh-menu-item
+              cdkMenuItem
+              (click)="exportArtifact(currentConfig, currentRevision, artifact, 'csv', 'text/csv;charset=utf-8', 'text')"
+              *ngIf="isExportMenuVisible && artifact.type !== 'DUTY'"
+            >
+              CSV
+            </button>
+
+            <button
+              cnh-menu-item
+              cdkMenuItem
+              (click)="exportArtifact(currentConfig, currentRevision, artifact, 'json', 'application/json', 'json')"
+            >
+              JSON
+            </button>
+            <button
+              cnh-menu-item
+              cdkMenuItem
+              (click)="exportArtifact(currentConfig, currentRevision, artifact, 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'blob')"
+              *ngIf="isExportMenuVisible && artifact.type !== 'DUTY'"
+            >
+              XLSX
+            </button>
+          </cnh-menu>
+        </ng-template>
+      </ng-container>
+    </cnh-menu>
+  </ng-container>
+</ng-template>
+<!-- END export revision menu-->
+
+<ng-template #uploadHistoryDialogRef>
+  <cnh-dialog class="history-status-dialog">
+    <div cnh-dialog-header>Upload History</div>
+    <div cnh-dialog-content>
+      <div class="mb-3">
+        <button cnh-button priority="primary" (click)="paramImportHistory(true)">Refresh History</button>
+      </div>
+
+      <div class="mb-4">
+        <cpm-ag-grid-template
+          class="status-grid"
+          [gridConfig]="paramImportHistoryGridConfig"
+          [rowData]="uploadHistory"
+        ></cpm-ag-grid-template>
+      </div>
+      <cnh-progress-spinner *ngIf="isLoading" class="spinner"></cnh-progress-spinner>
+    </div>
+  </cnh-dialog>
+</ng-template>

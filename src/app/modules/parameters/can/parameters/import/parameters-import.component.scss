@@ -1,0 +1,17 @@
+.parameter-import-dialog {
+  ::ng-deep {
+    .cnh-dialog-content {
+      overflow: hidden;
+      .drop-area, .file-list {
+        max-height: 524px !important;
+        height: calc(100vh - 300px);
+      }
+      .container {
+        min-height: 524px;
+      }
+    }
+  }
+  .back-button {
+    flex-grow: 1;
+  }
+}

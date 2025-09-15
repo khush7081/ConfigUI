@@ -1,0 +1,36 @@
+.chip-cell {
+  display:flex;
+  height: 100%;
+  align-items: center;
+  $this: &;
+
+  &--light-grey {
+    border-color: var(--green-50);
+    background-color: var(--green-50);
+    color: var(--green-800);
+  }
+
+  &--dark-grey {
+    border-color: var(--grey-200);
+    background-color: var(--grey-200);
+    color: var(--grey-800);
+  }
+
+  &--yellow {
+    border-color: var(--yellow-100);
+    background-color: var(--yellow-100);
+    color: var(--yellow-900);
+  }
+
+  &--red {
+    border-color: var(--red-50);
+    background-color: var(--red-50);
+    color: var(--red-500);
+  }
+
+  &--green {
+    border-color: var(--green-50);
+    background-color: var(--green-50);
+    color: var(--green-800);
+  }
+}

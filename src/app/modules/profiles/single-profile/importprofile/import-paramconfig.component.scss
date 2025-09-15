@@ -1,0 +1,52 @@
+.import-paramconfig-dialog {
+
+  // .steps-container {
+  //   display: flex;
+  //   flex-direction: column;
+  //   height: 250px;
+  // }
+  .container {
+    min-height: 300px;
+  }
+
+  ::ng-deep {
+    .cnh-dialog-content {
+      overflow: hidden;
+
+      .drop-area,
+      .file-list {
+        min-height: 100px !important;
+        width: 100% !important;
+      }
+    }
+
+    .cnh-dialog-footer {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-grid {
+      height: calc(100vh - 450px);
+    }
+
+  }
+
+  .back-button {
+    flex-grow: 1;
+  }
+
+  .status-grid {
+    height: calc(100vh - 552px);
+  }
+
+  .spinner {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-items: center;
+    justify-content: center;
+  }
+}

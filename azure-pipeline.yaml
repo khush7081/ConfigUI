@@ -1,0 +1,236 @@
+parameters:
+  - name: env
+    displayName: Environment
+    type: string
+    default: default
+    values:
+      - default
+      - dev
+      - qa
+      - at
+      - stage
+      - prod
+  - name: skip_unit_tests
+    displayName: Force skip Unit Tests
+    type: boolean
+    default: false
+  - name: skip_e2e_tests
+    displayName: Force skip E2E Tests
+    type: boolean
+    default: true
+  - name: e2e_tests_timeout
+    displayName: E2E tests timeout
+    type: number
+    default: 120
+
+variables:
+  - name: env
+    ${{ if ne(parameters.env, 'default') }}:
+      value: ${{parameters.env}}
+    ${{ if eq(parameters.env, 'default') }}:
+      ${{ if and(eq(variables['Build.Reason'], 'Schedule'), ne(variables['Build.DefinitionName'], variables['service'])) }}:
+        value: qa
+      ${{ if and(eq(variables['Build.Reason'], 'Schedule'), eq(variables['Build.DefinitionName'], variables['service'])) }}:
+        value: at 
+      ${{ if ne(variables['Build.Reason'], 'Schedule') }}:
+        ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/develop') }}:
+          value: dev
+        ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/stage') }}:
+          value: stage
+        ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/master') }}:
+          value: prod
+        ${{ if not(in(variables['Build.SourceBranch'], 'refs/heads/develop', 'refs/heads/stage', 'refs/heads/master')) }}:
+          value: dev
+
+  - name: sonarCloudOrganization
+    value: "cnhi" 
+  - name: sonarCloudProjectKey
+    value: "cnhi_device_management_platform_configuration-ui"          
+  - name: service
+    value: configuration-ui
+  - name: service_shortname
+    value: configuration
+  - group: ${{variables.service}}-${{variables.env}}
+
+resources:
+ repositories:
+   - repository: e2e
+     name: DMPAutomatedTests
+     type: git
+     ref: master
+
+trigger:
+  branches:
+    include:
+      - develop
+
+stages:
+  - stage: Build
+    displayName: Build
+    jobs:
+      - job: Build
+        displayName: Build
+        pool:
+          name: 'azp-dockerless'
+        steps:
+          - checkout: self
+          - task: Npm@1
+            inputs:
+              command: 'install'
+              verbose: true
+              workingDir: '$(System.DefaultWorkingDirectory)'
+              customRegistry: 'useFeed'
+              customFeed: $(feed_id)
+            displayName: Npm Install
+          - task: Npm@1
+            inputs:
+              command: custom
+              CustomCommand: run build:${{variables.env}}
+            displayName: Npm Build
+          - task: Npm@1
+            inputs:
+              command: custom
+              CustomCommand: run lint --fix
+            displayName: Npm Lint
+          - task: Npm@1
+            condition: not(${{parameters.skip_unit_tests}})
+            inputs:
+              command: custom
+              CustomCommand: run test
+            displayName: Npm Test
+          - task: SonarCloudPrepare@3
+            inputs:
+              SonarCloud: 'SonarCloud.io'
+              organization: 'cnhi'
+              scannerMode: 'CLI'
+              configMode: 'manual'
+              cliProjectKey: 'cnhi_device_management_platform_configuration-ui'
+              cliProjectName: 'configuration-ui'
+              cliSources: '.'
+              extraProperties: |
+                  sonar.verbose=true
+          - task: SonarCloudAnalyze@3                              
+          # - task: SonarQubePrepare@4
+          #   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/develop'), not(${{parameters.skip_unit_tests}}), eq(variables['Build.Reason'], 'IndividualCI'))
+          #   inputs:
+          #     SonarQube: 'dmp-sonarqube'
+          #     scannerMode: 'Other'
+          #     extraProperties: |
+          #       sonar.projectKey=${{variables.service}}
+          #       sonar.projectName=${{variables.service}}
+          #       sonar.javascript.lcov.reportPaths=$(System.DefaultWorkingDirectory)/coverage-report/lcov.info
+          #       sonar.sources=$(System.DefaultWorkingDirectory)/src/app
+          #       sonar.coverage.exclusions=$(sonar_coverage_exclusions)
+          # - task: PowerShell@2
+          #   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/develop'), not(${{parameters.skip_unit_tests}}), eq(variables['Build.Reason'], 'IndividualCI'))
+          #   displayName: 'Remove restriction for SonarQube sonar.branch.name'
+          #   inputs:
+          #     targetType: 'inline'
+          #     script: |
+          #       Write-Host "Removing restriction for SonarQube sonar.branch.name"
+          #       $params = "$env:SONARQUBE_SCANNER_PARAMS" -replace '"sonar.branch.name":"[\w,/,-]*"\,?'
+          #       Write-Host "##vso[task.setvariable variable=SONARQUBE_SCANNER_PARAMS]$params"
+          # - task: Npm@1
+          #   condition: and(eq(variables['Build.SourceBranch'], 'refs/heads/develop'), not(${{parameters.skip_unit_tests}}), eq(variables['Build.Reason'], 'IndividualCI'))
+          #   inputs:
+          #     command: custom
+          #     CustomCommand: run sonar-scanner
+          #   displayName: SonarQube
+          - task: PublishCodeCoverageResults@1
+            condition: and(succeeded(), not(${{parameters.skip_unit_tests}}))
+            displayName: 'Publish code coverage to the pipeline'
+            inputs:
+              codeCoverageTool: 'Cobertura'
+              summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage-report/cobertura-coverage.xml'
+          - task: ArchiveFiles@2
+            displayName: 'Archive UI files'
+            condition: ne(variables['Build.Reason'], 'PullRequest')
+            inputs:
+              rootFolderOrFile: '$(System.DefaultWorkingDirectory)/dist/$(service)'
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip
+              replaceExistingArchive: true
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish files'
+            condition: ne(variables['Build.Reason'], 'PullRequest')
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip
+              artifactName: $(service)
+
+  - stage: Deploy
+    displayName: Deploy
+    condition: and(succeeded('Build'),ne(variables['Build.Reason'], 'PullRequest'))
+    dependsOn: Build
+    jobs:
+      - deployment: Deploy
+        displayName: Deploy to ${{variables.env}}
+        environment: '$(env)'
+        pool: 'azp-dockerless'
+        strategy:
+          runOnce:
+           deploy:
+            steps:
+              - checkout: none
+              - task: DownloadPipelineArtifact@2
+                displayName: 'Download UI artifacts'
+                inputs:
+                  artifact: '$(service)'
+                  path: $(Build.ArtifactStagingDirectory)
+              - task: ExtractFiles@1
+                inputs:
+                  archiveFilePatterns: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip'
+                  destinationFolder: $(Build.ArtifactStagingDirectory)/$(service)
+                  cleanDestinationFolder: true
+                  overwriteExistingFiles: true
+              - task: AzureCLI@2
+                displayName: Clean container content
+                inputs:
+                  azureSubscription: '$(azure_subscription_name)'
+                  scriptType: 'pscore'
+                  powerShellErrorActionPreference: continue
+                  scriptLocation: 'inlineScript'
+                  inlineScript: az storage blob delete-batch `
+                                --account-name '$(azure_storage_account_name)' `
+                                --source '$(azure_storage_container_name)' `
+                                --pattern '*'
+              - task: AzureCLI@2
+                displayName: Copy UI files to Storage account
+                inputs:
+                  azureSubscription: $(azure_subscription_name)
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    az extension add --name storage-preview
+                    az storage blob directory upload `
+                        --container '$(azure_storage_container_name)' `
+                        --account-name '$(azure_storage_account_name)' `
+                        --source '$(Build.ArtifactStagingDirectory)/$(service)/*' `
+                        --destination-path '.' `
+                        --recursive
+              - task: AzureCLI@2
+                displayName: Purge CDN cache
+                inputs:
+                  azureSubscription: $(azure_subscription_name)
+                  scriptType: pscore
+                  scriptLocation: inlineScript
+                  inlineScript: az cdn endpoint purge `
+                        --resource-group '$(azure_storage_account_rg_name)' `
+                        --name '${{variables.service_shortname}}-${{variables.env}}' `
+                        --profile-name '${{variables.service_shortname}}-${{variables.env}}' `
+                        --content-paths '/*'
+
+  - stage: E2E
+    condition: and(succeeded('Deploy'),or(and(eq('${{variables.env}}', 'at'), eq(variables['Build.Reason'], 'Schedule')), not(${{parameters.skip_e2e_tests}})))
+    dependsOn: Deploy
+    jobs:
+      - job: E2E
+        pool:
+          name: azp-dockerless
+        displayName: E2E tests
+        timeoutInMinutes: ${{parameters.e2e_tests_timeout}}
+        steps:
+          - checkout: e2e
+          - template: ${{variables.service}}-template.yml@e2e
+            parameters:
+             environment: ${{variables.env}}

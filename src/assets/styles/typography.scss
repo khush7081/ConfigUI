@@ -1,0 +1,53 @@
+@import 'variables';
+
+.text-h1 {
+  font: 700 24px/32px $body-font-family;
+}
+.text-h2 {
+  font: 700 20px/24px $body-font-family;
+}
+.text-h3 {
+  font: 700 17px/20px $body-font-family;
+}
+.text-subtitle {
+  font: 600 16px/20px $body-font-family;
+}
+.text-body1 {
+  font: 400 16px/24px $body-font-family;
+}
+.text-body1-medium {
+  font: 600 16px/24px $body-font-family;
+}
+.text-body-bold {
+  font: 700 16px/24px $body-font-family;
+}
+.text-body2 {
+  font: 400 14px/20px $body-font-family;
+}
+.text-body2-bold {
+  font: 700 14px/20px $body-font-family;
+}
+.text-body3 {
+  font: 400 12px/16px $body-font-family;
+}
+.text-body3-bold {
+  font: 700 14px/20px $body-font-family;
+}
+.text-label {
+  font: 400 14px/18px $body-font-family;
+}
+.text-label-bold {
+  font: 600 14px/18px $body-font-family;
+}
+.text-table {
+  font: 400 13px/16px $body-font-family;
+}
+.text-label-sm {
+  font: 400 12px/14px $body-font-family;
+}
+.text-label-sm-bold {
+  font: 400 12px/14px $body-font-family;
+}
+.text-body2-medium{
+  font: 600 14px $body-font-family;
+}

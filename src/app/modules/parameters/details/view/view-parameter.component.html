@@ -1,0 +1,15 @@
+<section class="main-container">
+  <p-breadcrumb [model]="breadcrumbs" class="mb-1"></p-breadcrumb>
+  <div class="text-h1 title">Review Details {{ parameter?.name }}</div>
+  <cpm-param-pre-view *ngIf="parameter; else loader" [parameter]="parameter"></cpm-param-pre-view>
+  <ng-template #loader>
+    <div class="loader d-flex justify-content-center align-items-center">
+      <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+    </div>
+  </ng-template>
+</section>
+<cpm-footer>
+  <div rightContainer>
+    <button (click)="onCancel()" cnh-button priority="secondary">Cancel</button>
+  </div>
+</cpm-footer>

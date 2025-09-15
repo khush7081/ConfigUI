@@ -1,0 +1,151 @@
+<cnh-dialog class="edit-configuration-dialog" [preventClose]="true" (close)="handleClose()">
+  <div cnh-dialog-header>Edit {{ configuration.name }} Configuration Data</div>
+  <div cnh-dialog-content class="edit-configuration-dialog__content">
+    <cnh-steps
+      #stepsRef="cnhSteps"
+      (selectionChange)="onChangeStep($event)"
+      [linear]="
+        generalInformationForm.status === 'INVALID' || assignmentEntitiesForm.controls.assignmentEntities.invalid
+      "
+    >
+      <!-- BEGIN general information -->
+      <cnh-step label="General Information" [stepControl]="generalInformationForm">
+        <form [formGroup]="generalInformationForm" autocomplete="off" class="edit-profile-form">
+          <div class="general-form">
+            <cnh-form-field class="form-field">
+              <label for="profile-name">Configuration Name <span class="required-field">&nbsp;*</span></label>
+              <input
+                class="w-full"
+                formControlName="name"
+                id="profile-name"
+                pInputText
+                placeholder="Enter configuration name"
+                type="text"
+                (blur)="validateDuplicateName()"
+              />
+              <div *ngIf="generalInformationForm.errors?.loadingError" class="spinner">
+                <cnh-progress-spinner size="md"></cnh-progress-spinner>
+              </div>
+              <cpm-field-errors [control]="generalInformationForm.get('name')"></cpm-field-errors>
+            </cnh-form-field>
+            <cnh-form-field class="form-field">
+              <label for="device-type">Software Type <span class="required-field">&nbsp;*</span></label>
+              <p-dropdown
+                [options]="deviceTypes"
+                appendTo="body"
+                formControlName="deviceType"
+                id="device-type"
+                placeholder="Select item"
+                styleClass="w-full"
+              ></p-dropdown>
+              <cpm-field-errors [control]="generalInformationForm.get('deviceType')"></cpm-field-errors>
+            </cnh-form-field>
+            <cnh-form-field class="form-field" *ngIf="!isPCMXOrPCMRDevice">
+              <div class="universal-section">
+                <p-inputSwitch class="universal-section-switch" formControlName="isUniversal"></p-inputSwitch>
+                <label
+                  for="Universal-Configuration"
+                  pTooltip="Switched on option implies that this configuration will be assigned to all tech types, that don't have particular configuration, and will include all possible profiles for this software type."
+                >
+                  Make configuration universal</label
+                >
+              </div>
+            </cnh-form-field>
+            <cnh-form-field class="form-field form-field-description">
+              <label for="description">Description</label>
+              <cnh-textarea-container>
+                <textarea
+                  [maxlength]="300"
+                  [rows]="3"
+                  class="textarea"
+                  formControlName="description"
+                  id="description"
+                  pInputTextarea
+                  placeholder="Enter description"
+                ></textarea>
+              </cnh-textarea-container>
+              <cpm-field-errors [control]="generalInformationForm.get('description')"></cpm-field-errors>
+            </cnh-form-field>
+            <cnh-form-field class="form-field" *ngIf="isPCMXOrPCMRDevice">
+              <label for="profile-swversion">Minimum Device Software Version</label>
+              <input
+                class="w-full"
+                formControlName="minSoftwareVersion"
+                id="profile-swversion"
+                pInputText
+                placeholder="Expected format: XX.XX.XX.XXXXX"
+                type="text"
+              />
+              <cpm-field-errors [control]="generalInformationForm.get('minSoftwareVersion')"></cpm-field-errors>
+            </cnh-form-field>
+            <cnh-form-field class="form-field" *ngIf="!isPCMXOrPCMRDevice">
+              <label for="fault-catalog">Fault Catalog</label>
+              <p-dropdown
+                [options]="faultCatalogList"
+                appendTo="body"
+                formControlName="faultCatalog"
+                id="fault-catalog"
+                placeholder="Select item"
+                styleClass="w-full"
+              ></p-dropdown>
+            </cnh-form-field>
+          </div>
+        </form>
+      </cnh-step>
+      <!-- END general information -->
+
+      <!-- BEGIN tech types -->
+      <cnh-step label="Select Product Items">
+        <form
+          [class]="{
+            'tech-types-step': true,
+            'tech-types-step-universal':
+              generalInformationForm.value.isUniversal && isVisibleUniversalMessageForAssignmentEntities
+          }"
+          [formGroup]="assignmentEntitiesForm"
+          autocomplete="off"
+        >
+          <cpm-product-item-step
+            [form]="assignmentEntitiesForm"
+            [generalInfoForm]="generalInformationForm"
+            (conflictPopupAccepted)="conflictPopupAccepted($event)"
+            [searchBy]="searchByStatus"
+            (searchByChange)="searchByChange($event)"
+          ></cpm-product-item-step>
+        </form>
+      </cnh-step>
+      <!-- END tech types-->
+
+      <!-- BEGIN select profiles -->
+      <cnh-step [stepControl]="profilesForm" label="Select Profiles">
+        <cpm-profiles-step [form]="profilesForm" [generalInfoForm]="generalInformationForm"></cpm-profiles-step>
+      </cnh-step>
+      <!-- END select profiles-->
+    </cnh-steps>
+  </div>
+  <div *ngIf="saving" class="spinner">
+    <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+  </div>
+  <div cnh-dialog-footer>
+    <div *ngIf="stepsRef.selectedIndex !== 0" class="back-button">
+      <button cnh-button priority="secondary" (click)="stepsRef.previous()">Back</button>
+    </div>
+
+    <button cnh-button priority="secondary" cnh-dialog-close>Cancel</button>
+    <button *ngIf="stepsRef.selectedIndex < 2" cnh-button priority="primary" [disabled]="isLoading" (click)="proceed()">
+      Proceed
+    </button>
+    <button
+      *ngIf="stepsRef.selectedIndex === 2"
+      cnh-button
+      priority="primary"
+      [disabled]="saving"
+      (click)="editProfile()"
+    >
+      Save Changes
+    </button>
+  </div>
+</cnh-dialog>
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" key="edit-configuration-msg" position="top-center">
+</cnh-toast>

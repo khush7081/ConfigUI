@@ -1,0 +1,4 @@
+<div class="list-container">
+  <span *ngFor="let item of value; last as isLast"> {{ item + (isLast ? '' : ',') }} &nbsp; </span>
+  <span *ngIf="moreItemsCount" class="text-label-sm more-item-count">+ {{ moreItemsCount }} more</span>
+</div>

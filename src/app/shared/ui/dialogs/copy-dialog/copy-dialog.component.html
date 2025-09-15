@@ -1,0 +1,35 @@
+<cnh-dialog>
+  <div cnh-dialog-header>{{ data.header }}</div>
+  <div cnh-dialog-content>
+    <form [formGroup]="form" autocomplete="off">
+      <cnh-form-field class="w-full">
+        <label for="copy-value">{{ data.inputLabel }}</label>
+        <input
+          [placeholder]="data.placeholder || 'Enter name'"
+          class="w-full"
+          formControlName="inputValue"
+          id="copy-value"
+          pInputText
+          type="text"
+        />
+        <cpm-field-errors [control]="form.get('inputValue')"></cpm-field-errors>
+      </cnh-form-field>
+      <div *ngIf="data.description" class="description" [ngStyle]="{'margin-top': '16px', 'text-align': 'left', 'font-size': '14px'}">
+        {{ description }}
+      </div>
+    </form>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="copy()" cnh-button priority="primary" [disabled]="isLoading">
+      <ng-container *ngIf="isLoading; else dynamicLabel">
+        <i class="pi pi-spinner pi-spin" style="margin-right: 8px;"></i> Duplicating...
+      </ng-container>
+      <ng-template #dynamicLabel>
+        <ng-container>
+          {{ buttonLabel }}
+        </ng-container>
+      </ng-template>
+    </button>
+  </div>
+</cnh-dialog>

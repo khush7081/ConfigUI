@@ -1,0 +1,10 @@
+<div class="chip-cell">
+  <cnh-chip
+    [avatarUrl]="params.avatarUrl ?? ''"
+    [size]="params.size ?? 'sm'"
+    [label]="params.label"
+    [ngClass]="'chip-cell--' + params.class"
+    [pTooltip]="params.tooltip ? params.tooltip.text : ''"
+    [tooltipPosition]="params.tooltip ? params.tooltip.position ?? 'bottom' : ''"
+  ></cnh-chip>
+</div>

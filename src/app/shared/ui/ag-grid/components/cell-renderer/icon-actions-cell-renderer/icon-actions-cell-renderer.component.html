@@ -1,0 +1,56 @@
+<div class="icon-actions-container">
+  <ng-container *ngFor="let actionItem of actionItems; last as isLast">
+    <ng-container *ngIf="actionItem.menuRef && !actionItem.disabled; else buttonRef">
+      <button
+        (click)="onActionClick($event, actionItem)"
+        [icon]="actionItem.iconName"
+        [pTooltip]="actionItem.tooltip.text"
+        [positionLeft]="(isLast && actionItem.tooltip.positionLeft) || 0"
+        [disabled]="!!actionItem.disabled"
+        [tooltipPosition]="actionItem.tooltip.position || 'bottom'"
+        class="button-icon-only"
+        cnh-icon-button
+        priority="transparent"
+        size="sm"
+        [cdkMenuTriggerFor]="actionItem.menuRef"
+      ></button>
+    </ng-container>
+    <ng-template #buttonRef>
+      <ng-container *ngIf="actionItem.buttonWithIcon">
+        <button
+          (click)="onActionClick($event, actionItem)"
+          [disabled]="!!actionItem.disabled"
+          [iconLeft]="actionItem.iconLeft"
+          [iconRight]="actionItem.iconRight"
+          [pTooltip]="actionItem.tooltip ? actionItem.tooltip.text : ''"
+          [positionLeft]="(isLast && actionItem.tooltip && actionItem.tooltip.positionLeft) || 0"
+          [tooltipPosition]="actionItem.tooltip && actionItem.tooltip.position ? actionItem.tooltip.position : 'bottom'"
+          class="button-icon-label"
+          cnh-button
+          [priority]="actionItem.priority ?? 'secondary'"
+          size="sm"
+        >
+          {{ actionItem.label !== undefined ? actionItem.label : '' }}
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="!actionItem.visible && !actionItem.buttonWithIcon">
+        <div
+          [pTooltip]="actionItem.tooltip.text"
+          [tooltipPosition]="actionItem.tooltip.position || 'bottom'"
+          [positionLeft]="(isLast && actionItem.tooltip.positionLeft) || 0"
+        >
+          <button
+            (click)="onActionClick($event, actionItem)"
+            [icon]="actionItem.iconName"
+            class="button-icon-only"
+            cnh-icon-button
+            priority="transparent"
+            [disabled]="!!actionItem.disabled"
+            size="sm"
+          ></button>
+        </div>
+      </ng-container>
+    </ng-template>
+  </ng-container>
+</div>

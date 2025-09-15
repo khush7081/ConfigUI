@@ -1,0 +1,8 @@
+<div class="parameters-page">
+  <div class="text-h1">Parameters</div>
+</div>
+<cnh-tab-group (onChange)="onChange($event)" [activeIndex]="activeTabIndex">
+  <cnh-tab *ngFor="let tab of tabs" [header]="tab.header"></cnh-tab>
+</cnh-tab-group>
+<router-outlet></router-outlet>
+<cnh-toast [preventDuplicates]="true" key="parameters-toast-message" position="top-center"> </cnh-toast>

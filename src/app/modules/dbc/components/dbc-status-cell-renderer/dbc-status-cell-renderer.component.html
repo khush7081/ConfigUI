@@ -1,0 +1,12 @@
+<cnh-chip
+  *ngIf="status"
+  size="sm"
+  [label]="status"
+  class="dbc-status"
+  [ngClass]="{
+    'dbc-status--success': status.toLowerCase() === 'success',
+    'dbc-status--failed': status.toLowerCase() === 'failed',
+    'dbc-status--pending': status.toLowerCase() === 'pending',
+    'dbc-status--update-failed': status.toLowerCase() === 'update failed'
+  }"
+></cnh-chip>

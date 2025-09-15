@@ -1,0 +1,22 @@
+<section class="main-container">
+  <p-breadcrumb [model]="breadcrumbs" class="mb-1"></p-breadcrumb>
+  <div class="cnh-heading-1 mb-4">Create New {{ this.currentParameterTypeName }} Parameter</div>
+  <cpm-can-parameter-form
+    #parameterForm
+    (formUpdated)="updateParameterData($event)"
+    *ngIf="currentParameterType === parameterTypes.can"
+  ></cpm-can-parameter-form>
+  <cpm-signal-parameter-form
+    *ngIf="currentParameterType === parameterTypes.signal"
+    #parameterForm
+    (formUpdated)="updateParameterData($event)"
+  ></cpm-signal-parameter-form>
+</section>
+<cpm-footer>
+  <div rightContainer>
+    <button (click)="onCancel()" class="footer-button" cnh-button priority="secondary">Cancel</button>
+    <button (click)="createParameter()" class="footer-button" cnh-button priority="primary">
+      Create {{ this.currentParameterTypeName }} Parameter
+    </button>
+  </div>
+</cpm-footer>

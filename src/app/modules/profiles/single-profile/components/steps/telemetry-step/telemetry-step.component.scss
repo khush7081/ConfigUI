@@ -1,0 +1,51 @@
+::ng-deep .button-icon-label {
+  margin-right: 18px !important;
+}
+
+.static-grid {
+  display: block;
+  height: calc(100vh - 346px);
+  ::ng-deep .ag-action-button-only-cell {
+    .button-icon-label {
+      margin: 0 !important;
+    }
+  }
+}
+.static-grid-with-button {
+  height: calc(100vh - 379px);
+}
+
+.params-grid,
+.params-grid-readonly,
+.static-grid {
+  ::ng-deep.cnh-chip--with-avatar {
+    .cnh-avatar {
+      background-color: transparent !important;
+    }
+  }
+}
+
+.header-group {
+  display: flex;
+  &__tab {
+    flex-grow: 1;
+  }
+  &__button {
+    margin-right: 32px;
+  }
+}
+.grid-button {
+  display: flex;
+  gap: 16px;
+}
+
+::ng-deep.cell-center {
+  top: 10px !important;
+}
+
+::ng-deep .align-middle {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  line-height: normal;
+}

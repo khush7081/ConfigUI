@@ -1,0 +1,93 @@
+<form [formGroup]="form" autocomplete="off" class="general-info-form">
+  <div class="file-area">
+    <div>
+      <label>CAN Profile</label>
+    </div>
+
+    <div>
+      <cpm-drag-and-drop-file
+        id="canFile"
+        [imgVisible]="false"
+        (fileUpload)="onFileUpload($event, 'canFile')"
+        *ngIf="!form.value.canFile"
+        format="xlsx"
+        [size]="10485760"
+        class="custom-drop-area"
+        [toastKey]="'drag-drop-toast-can'"
+      ></cpm-drag-and-drop-file>
+      <div *ngIf="form.value.canFile" class="file-container">
+        <cpm-file-item
+          (delete)="onDeleteFile('canFile')"
+          [file]="form.value.canFile"
+          iconSrc="./assets/svg/XLSX.svg"
+        ></cpm-file-item>
+      </div>
+    </div>
+  </div>
+  <div class="file-area">
+    <div>
+      <label>SIGNAL Profile</label>
+    </div>
+    <div>
+      <cpm-drag-and-drop-file
+        id="signalFile"
+        [imgVisible]="false"
+        (fileUpload)="onFileUpload($event, 'signalFile')"
+        *ngIf="!form.value.signalFile"
+        format="xlsx"
+        [size]="10485760"
+        class="custom-drop-area"
+        [toastKey]="'drag-drop-toast-signal'"
+      ></cpm-drag-and-drop-file>
+      <div *ngIf="form.value.signalFile" class="file-container">
+        <cpm-file-item
+          (delete)="onDeleteFile('signalFile')"
+          [file]="form.value.signalFile"
+          iconSrc="./assets/svg/XLSX.svg"
+        ></cpm-file-item>
+      </div>
+    </div>
+  </div>
+  <div
+    class="file-list"
+    *ngIf="(form.value.parameters?.length > 0 || form.value.validationErrors?.length > 0) && files.length > 0"
+  >
+    <ng-container>
+      <div class="success">
+        <cnh-inline-message
+          *ngIf="form.value.parameters.length > 0"
+          status="success"
+          mode="one-line"
+          showClose="false"
+          message="Parameters were successfully identified."
+        ></cnh-inline-message>
+      </div>
+
+      <div *ngIf="form.value.validationErrors?.length > 0 && files.length > 0">
+        <cnh-inline-message
+          status="error"
+          mode="multi-line"
+          showClose="false"
+          title="Validation Errors"
+          message="Parameters in uploaded file have some error.
+            In order to import them into the system you need to fix errors and try again."
+          primaryLabel="View Details"
+          (primaryAction)="showValidationErrorsDialog()"
+        ></cnh-inline-message>
+      </div>
+    </ng-container>
+  </div>
+</form>
+
+<ng-template #validationErrorsDialogRef>
+  <cnh-dialog>
+    <div cnh-dialog-header>Validation Errors</div>
+    <div cnh-dialog-content>
+      <cpm-ag-grid-template
+        [gridConfig]="gridConfig"
+        [rowData]="form.value.validationErrors"
+        class="validation-grid"
+      ></cpm-ag-grid-template>
+    </div>
+  </cnh-dialog>
+</ng-template>

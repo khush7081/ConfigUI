@@ -1,0 +1,30 @@
+<div class="dbc-can-parameter-page">
+  <div class="dbc-can-parameter-page-header">
+    <div class="text-h1 dbc-can-parameter-page-header-text">
+      CAN Parameter of {{ techType.destinationCatalog }} Tech Type
+    </div>
+    <cnh-chip>
+      Updated {{ techType.lastStatus?.statusDate | date }}
+      {{ techType.lastStatus?.statusDate | date: 'mediumTime' }}
+    </cnh-chip>
+  </div>
+  <div>
+    <cnh-input-search-container>
+      <input
+        [formControl]="searchValue"
+        pInputText
+        placeholder="Search by parameter name..."
+        type="text"
+        class="search"
+      />
+    </cnh-input-search-container>
+  </div>
+</div>
+<cpm-ag-grid-template
+  #dbcParametereGrid
+  [externalFilters]="externalFilters"
+  [gridConfig]="gridConfig"
+  [gridService]="dbcService.getCanParameterForTechType"
+  [serviceParam]="techType.destinationCatalog"
+>
+</cpm-ag-grid-template>

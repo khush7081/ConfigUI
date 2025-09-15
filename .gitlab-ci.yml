@@ -1,0 +1,168 @@
+stages: [test, release, deploy]
+
+default:
+  tags: [aws]
+
+include:
+  - project: atd/ea/modules/cicd
+    ref: v1.12.2
+    file: dist/v1/includes.yml
+
+.dev-variables:
+  variables:
+    ENVIRONMENT: dev
+    AZURE_STORAGE_ACCOUNT: 'eusscpmcsd010'
+    STORAGE_ACCOUNT_RESOURCE_GROUP: 'softserviceinc'
+    STORAGE_ACCOUNT_CONTAINER: '$$web'
+
+.qa-variables:
+  variables:
+    ENVIRONMENT: qa
+    AZURE_STORAGE_ACCOUNT: 'eusscpmcsq010'
+    STORAGE_ACCOUNT_RESOURCE_GROUP: 'softserviceinc'
+    STORAGE_ACCOUNT_CONTAINER: '$$web'
+
+.stage-variables:
+  variables:
+    ENVIRONMENT: stage
+    AZURE_STORAGE_ACCOUNT: 'eusscpmcss010'
+    STORAGE_ACCOUNT_RESOURCE_GROUP: 'eussirg02'
+    STORAGE_ACCOUNT_CONTAINER: '$$web'
+
+.prod-variables:
+  variables:
+    ENVIRONMENT: prod
+    AZURE_STORAGE_ACCOUNT: 'eusscpmcsp010'
+    STORAGE_ACCOUNT_RESOURCE_GROUP: 'eussprg01'
+    STORAGE_ACCOUNT_CONTAINER: '$$web'
+
+.azure-writer:
+  variables:
+    ARM_TENANT_ID: '6faf7bab-26c2-4438-a1b5-b9d9590106b6'
+    AZURE_SUBSCRIPTION_ID: 'f12f296b-a806-4d40-a7a6-a6a06efe9b07'
+    ARM_CLIENT_ID: $AZURE_TF_WRITER_USERID
+    ARM_USE_OIDC: 'true'
+
+test:unit:
+  stage: test
+  image: cypress/browsers:node-20.18.0-chrome-130.0.6723.69-1-ff-131.0.3-edge-130.0.2849.52-1
+  extends: [.on-merge-request]
+  script:
+    - !reference [.registry-login, script]
+    - npm install
+    - npm run lint --fix
+    - npm run test
+  coverage: /^Statements\s*:\s*([^%]+)/
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage-report/cobertura-coverage.xml
+
+.test:build:
+  stage: test
+  extends: [.mise, .on-merge-request]
+  script:
+    - npm install
+    - npm run build:${ENVIRONMENT}
+
+.test:deploy:
+  stage: test
+  extends: [.mise, .on-merge-request, .azure-writer]
+  script:
+    - npm install
+    - npm run build:${ENVIRONMENT}
+    - az account set -s ${AZURE_SUBSCRIPTION_ID}
+    - |
+      az storage blob delete-batch \
+        --source "${STORAGE_ACCOUNT_CONTAINER}" \
+        --pattern '*' \
+        --auth-mode login
+    - |
+      az storage blob upload-batch \
+        --source "dist/configuration-ui" \
+        --destination "${STORAGE_ACCOUNT_CONTAINER}" \
+        --auth-mode login \
+        --overwrite
+    - |
+      az cdn endpoint purge \
+        --resource-group "${STORAGE_ACCOUNT_RESOURCE_GROUP}" \
+        --name "configuration-${ENVIRONMENT}" \
+        --profile-name "configuration-${ENVIRONMENT}" \
+        --content-paths "/*"
+
+test:build:dev:
+  extends: [.test:build, .dev-variables]
+
+test:build:qa:
+  extends: [.test:build, .qa-variables]
+
+test:build:stage:
+  extends: [.test:build, .stage-variables]
+
+test:build:prod:
+  extends: [.test:build, .prod-variables]
+
+test:deploy:dev:
+  stage: test
+  needs: [test:unit, test:build:dev]
+  extends: [.test:deploy, .dev-variables]
+  allow_failure: true
+  when: manual
+
+test:deploy:qa:
+  stage: test
+  needs: [test:unit, test:build:qa]
+  extends: [.test:deploy, .qa-variables]
+  allow_failure: true
+  when: manual
+
+release:
+  stage: release
+  extends: [.release, .on-merge]
+
+.deploy:
+  stage: deploy
+  extends: [.mise, .on-merge, .azure-writer]
+  script:
+    - npm install
+    - npm run build:${ENVIRONMENT}
+    - az account set -s ${AZURE_SUBSCRIPTION_ID}
+    - |
+      az storage blob delete-batch \
+        --source "${STORAGE_ACCOUNT_CONTAINER}" \
+        --pattern '*' \
+        --auth-mode login
+    - |
+      az storage blob upload-batch \
+        --source "dist/configuration-ui" \
+        --destination "${STORAGE_ACCOUNT_CONTAINER}" \
+        --auth-mode login \
+        --overwrite
+    - |
+      az cdn endpoint purge \
+        --resource-group "${STORAGE_ACCOUNT_RESOURCE_GROUP}" \
+        --name "configuration-${ENVIRONMENT}" \
+        --profile-name "configuration-${ENVIRONMENT}" \
+        --content-paths "/*"
+
+deploy:dev:
+  stage: deploy
+  extends: [.deploy, .dev-variables]
+
+deploy:qa:
+  stage: deploy
+  extends: [.deploy, .qa-variables]
+  needs: [deploy:dev]
+
+deploy:stage:
+  stage: deploy
+  extends: [.deploy, .stage-variables]
+  needs: [deploy:qa]
+  when: manual
+
+deploy:prod:
+  stage: deploy
+  extends: [.deploy, .prod-variables]
+  needs: [deploy:stage]
+  when: manual

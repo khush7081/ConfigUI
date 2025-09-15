@@ -1,0 +1,35 @@
+<div class="catalog-page">
+  <div class="catalog-page-header">
+    <div class="text-h1 catalog-page-header-text">DDIs Catalog</div>
+    <ng-container *ngIf="updatedDetail">
+      <cnh-chip *ngIf="updatedDetail === ddiStatuses.pending; else dateChipRef" class="cnh-chip__pending"
+        >Updates pending</cnh-chip
+      >
+      <ng-template #dateChipRef>
+        <cnh-chip>Updated {{ updatedDetail | date }} {{ updatedDetail | date: 'mediumTime' }}</cnh-chip>
+      </ng-template>
+    </ng-container>
+  </div>
+  <div class="right-panel">
+    <cnh-input-search-container>
+      <input
+        [formControl]="searchValue"
+        pInputText
+        placeholder="Search by DDI name or number..."
+        type="text"
+        class="right-panel__search"
+      />
+    </cnh-input-search-container>
+    <button (click)="importData()" class="right-panel__button" cnh-button iconLeft="download">
+      Import DDIs Catalog
+    </button>
+  </div>
+</div>
+<cpm-ag-grid-template
+  #DDICatalogGridRef
+  [externalFilters]="externalFilters"
+  [gridConfig]="gridConfig"
+  [gridService]="catalogService.getCatalogs"
+>
+</cpm-ag-grid-template>
+<cnh-toast key="DDIs-catalog-msg" position="top-center"></cnh-toast>

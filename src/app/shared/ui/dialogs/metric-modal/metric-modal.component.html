@@ -1,0 +1,102 @@
+<cnh-dialog>
+  <div cnh-dialog-header>
+    {{ headerText }}
+  </div>
+  <div cnh-dialog-content>
+    <div class="metric-form d-flex">
+      <form autocomplete="off" class="metric-block">
+        <section class="metric-info" *ngFor="let form of metricFormArray.controls; index as idx">
+          <div [formGroup]="$any(form)">
+            <div class="section-title cnh-heading-2">
+              Metric {{ idx + 1 }}
+              <button
+                priority="transparent"
+                cnh-icon-button
+                icon="trash-2"
+                *ngIf="idx > 0"
+                size="md"
+                (click)="removeMetricPanel(idx)"
+                class="button-icon-only"
+              ></button>
+            </div>
+            <div class="fields-row">
+              <!-- Adjusted to ensure only two controls per row dynamically -->
+              <div class="form-field" *ngIf="this.deviceType === 'PCM_RIOT' && form.value.name">
+                <label for="metric-id">Metric ID</label>
+                <input class="w-full" id="metric-id" pInputText formControlName="name" readonly />
+              </div>
+
+              <div class="form-field" *ngIf="!isMultiSeletionMode && this.deviceType === 'PCM_X'">
+                <label for="metric-name">Metric Name</label>
+                <input
+                  class="w-full"
+                  id="metric-name"
+                  pInputText
+                  placeholder="Enter metric name"
+                  type="text"
+                  formControlName="name"
+                />
+                <cpm-field-errors [control]="form.get('name')"></cpm-field-errors>
+              </div>
+
+              <div class="form-field" *ngIf="!isMultiSeletionMode && this.deviceType !== 'PCM_X'">
+                <label for="metric-name">Metric Name</label>
+                <input
+                  class="w-full"
+                  id="metric-name"
+                  pInputText
+                  placeholder="Enter metric name"
+                  type="text"
+                  formControlName="metricName"
+                />
+                <cpm-field-errors [control]="form.get('metricName')"></cpm-field-errors>
+              </div>
+              <div class="form-field">
+                <label for="function">Function</label>
+                <p-dropdown
+                  appendTo="body"
+                  [options]="functions"
+                  formControlName="function"
+                  id="function"
+                  placeholder="Select function"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <cpm-field-errors [control]="form.get('function')"></cpm-field-errors>
+              </div>
+
+              <div class="form-field">
+                <label for="window">Window (sec)</label>
+                <cnh-input-number
+                  [showButtons]="true"
+                  [useGrouping]="false"
+                  alignText="left"
+                  class="w-full"
+                  formControlName="window"
+                  id="window"
+                  [max]="windowRange.max"
+                  [min]="windowRange.min"
+                  inputStyleClass="w-full"
+                ></cnh-input-number>
+              </div>
+            </div>
+          </div>
+        </section>
+        <ng-container *ngIf="data.mode !== modes.editSingle && data.deviceType !== 'PCM_X'">
+          <div class="divider"></div>
+          <button (click)="addMetricPanel()" cnh-button iconLeft="plus" priority="secondary">Add New Metric</button>
+        </ng-container>
+      </form>
+
+      <cpm-metric-pre-view
+        class="metric-pre-view"
+        [formArray]="metricFormArray"
+        [isMultiSeletionMode]="isMultiSeletionMode"
+        [deviceType]="deviceType"
+      ></cpm-metric-pre-view>
+    </div>
+  </div>
+  <div cnh-dialog-footer>
+    <button priority="secondary" cnh-button (click)="closeDialog()">Cancel</button>
+    <button (click)="addMetric()" cnh-button>{{ data.mode === modes.add ? 'Add Metric(s)' : 'Save Changes' }}</button>
+  </div>
+</cnh-dialog>

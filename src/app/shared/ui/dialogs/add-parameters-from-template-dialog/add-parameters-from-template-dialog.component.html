@@ -1,0 +1,58 @@
+<cnh-dialog class="template-dialog">
+  <div cnh-dialog-header>{{ 'Add ' + data.currentParams.name + ' Parameters From Template' }}</div>
+  <div cnh-dialog-content>
+    <form [formGroup]="form" autocomplete="off">
+      <span class="text-body2-medium">
+        You can add a group of {{ data.currentParams.name }} Parameters at once by selecting the
+        {{ data.currentParams.name }} Parameters template from the dropdown list below.
+      </span>
+      <div class="template-general-info">
+        <cnh-form-field class="template-name">
+          <label class="text-body2-medium" for="template-name"
+            >Template Name<span class="required-field">&nbsp;*</span></label
+          >
+          <p-dropdown
+            (onChange)="onTemplateSelectionChange($event)"
+            [filter]="true"
+            [options]="templateNameOptions"
+            filterPlaceHolder="Search"
+            formControlName="name"
+            id="template-name"
+            optionLabel="name"
+            placeholder="Select template..."
+            styleClass="w-full"
+          ></p-dropdown>
+        </cnh-form-field>
+        <div *ngIf="showTemplateDetail" class="template-description">
+          <div class="text-body2-medium template-description__label">Description</div>
+          <div class="cnh-body-2">{{ form.value.description === '' ? '—' : form.value.description }}</div>
+        </div>
+      </div>
+    </form>
+    <div *ngIf="showTemplateDetail" class="template-parameters">
+      <div class="text-body2-medium template-parameters-header">
+        {{ data.currentParams.name }} Parameters ({{ selectedParameters.length }})
+        <cnh-icon
+          class="template-parameters-header__icon"
+          name="info"
+          pTooltip="List of parameters from selected template"
+          size="sm"
+        ></cnh-icon>
+      </div>
+      <cpm-ag-grid-template
+        (selectionChanged)="onSelectionChanged($event)"
+        [gridConfig]="data.currentParams.value === 'CAN' ? canParametersGridConfig : signalParametersGridConfig"
+        [rowData]="form.value.parameters"
+        class="template-parameters-grid"
+      ></cpm-ag-grid-template>
+    </div>
+  </div>
+  <div cnh-dialog-footer>
+    <button cnh-button cnh-dialog-close priority="secondary">Cancel</button>
+    <button (click)="addParameters()" [disabled]="!selectedParameters.length" cnh-button>
+      Add {{ selectedParameters.length || '' }} Parameter{{
+        selectedParameters.length === 1 ? '' : selectedParameters.length > 1 ? 's' : '(s)'
+      }}
+    </button>
+  </div>
+</cnh-dialog>

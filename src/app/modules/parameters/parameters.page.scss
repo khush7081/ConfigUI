@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px);
+  padding: 24px 32px 32px;
+  ::ng-deep {
+    .p-tabview {
+      padding-bottom: 24px;
+      .p-tabview-panels {
+        padding: 0;
+      }
+    }
+  }
+}
+.parameters-page {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 24px;
+  .p-inputtext {
+    width: 280px;
+    padding-right: 16px;
+  }
+}
+

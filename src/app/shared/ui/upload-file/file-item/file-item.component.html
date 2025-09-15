@@ -1,0 +1,18 @@
+<div class="file-item">
+  <div class="left-file-detail">
+    <img [src]="iconSrc" alt="file-icon" class="file-icon" />
+    <label class="text-body2-medium name">{{ file.name }}</label>
+  </div>
+  <div class="right-file-detail">
+    <span class="text-body2-medium size">{{ size }}</span>
+    <button
+      (click)="delete.emit()"
+      class="delete-button"
+      cnh-icon-button
+      icon="trash-2"
+      priority="transparent"
+      size="sm"
+    ></button>
+  </div>
+</div>
+<ng-content></ng-content>

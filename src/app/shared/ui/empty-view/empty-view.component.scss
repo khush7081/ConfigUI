@@ -1,0 +1,11 @@
+.empty-view {
+  display: flex;
+  &-text {
+    padding-bottom: 12px;
+    font-weight: 700;
+    color: var(--grey-500);
+  }
+  &-text-action {
+    color: var(--grey-400);
+  }
+}

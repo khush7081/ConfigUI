@@ -1,0 +1,30 @@
+.template-dialog {
+  height: calc(100vh - 96px);
+  .template-general-info {
+    display: flex;
+    gap: 20px;
+    height: 78px;
+    margin-top: 24px;
+    .template-name {
+      width: 33%
+    }
+    .template-description {
+      &__label {
+        margin-bottom: 12px
+      }
+    }
+  }
+  .template-parameters {
+    &-header {
+      margin-bottom: 16px;
+      display: flex;
+      &__icon {
+        align-self: center;
+        margin-left: 5px;
+      }
+    }
+    &-grid {
+      height: calc(100vh - 462px);
+    }
+  }
+}

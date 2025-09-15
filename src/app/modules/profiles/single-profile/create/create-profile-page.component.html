@@ -1,0 +1,132 @@
+<div class="main-container">
+  <div class="title">
+    <p-breadcrumb [model]="breadcrumbs" styleClass="mb-1"></p-breadcrumb>
+    <div class="text-h1">
+      {{
+        isProfilesSetup
+          ? selectedProfiles.length === 1
+            ? 'Set Up ' + selectedProfiles[0].label
+            : 'Profiles Set Up'
+          : 'Create Configuration'
+      }}
+    </div>
+  </div>
+  <div class="create-profile-form">
+    <form class="main-content">
+      <div [hidden]="isProfilesSetup">
+        <cnh-steps
+          #configurationStepper
+          orientation="horizontal"
+          (selectionChange)="onChangeStep($event)"
+          [linear]="!generalInfoForm.value.isUniversal || !generalInfoForm.valid"
+        >
+          <cnh-step [stepControl]="generalInfoForm" label="General Information">
+            <cpm-general-info
+              [deviceTypes]="deviceTypes"
+              [faultCatalogList]="faultCatalogs"
+              [form]="form"
+              [generalInfoForm]="generalInfoForm"
+              class="general-info-form"
+            ></cpm-general-info>
+          </cnh-step>
+          <cnh-step label="Select Product Items">
+            <cpm-product-item-step
+              [form]="form"
+              [generalInfoForm]="generalInfoForm"
+              (conflictPopupAccepted)="conflictPopupAccepted($event)"
+              [searchBy]="false"
+            ></cpm-product-item-step>
+          </cnh-step>
+          <cnh-step label="Select Profiles">
+            <cpm-profiles-step
+              (selectionChanged)="onChangeProfileSelection($event)"
+              [form]="form"
+              [generalInfoForm]="generalInfoForm"
+            ></cpm-profiles-step>
+          </cnh-step>
+        </cnh-steps>
+      </div>
+      <div *ngIf="isProfilesSetup">
+        <cpm-setup-profile
+          #profilesSetup
+          [form]="form"
+          [generalInfoForm]="generalInfoForm"
+          (profileStepperChanged)="onProfileStepperChanged($event)"
+          [flow]="'create'"
+        ></cpm-setup-profile>
+      </div>
+    </form>
+    <div *ngIf="saving" class="spinner">
+      <cnh-progress-spinner size="lg"></cnh-progress-spinner>
+    </div>
+  </div>
+  <cpm-footer>
+    <div leftContainer>
+      <button
+        (click)="selectedProfileIndex === 1 ? create('Draft', 'back') : back()"
+        *ngIf="configurationStepper.selectedIndex !== 0"
+        cnh-button
+        iconLeft="arrow-left"
+        priority="secondary"
+        class="footer-button"
+        [disabled]="saving"
+      >
+        Back
+      </button>
+      <button
+        (click)="discard()"
+        *ngIf="configurationStepper.selectedIndex !== 0"
+        class="footer-button"
+        cnh-button
+        iconLeft="trash-2"
+      >
+        Discard
+      </button>
+    </div>
+    <div rightContainer>
+      <button (click)="onCancel()" class="footer-button" cnh-button priority="secondary" [disabled]="saving">
+        Cancel
+      </button>
+      <button
+        (click)="isProfilesSetup ? create('Draft', 'create') : proceed()"
+        cnh-button
+        priority="secondary"
+        class="footer-button"
+        [disabled]="saving"
+        *ngIf="isProfilesSetup || configurationStepper.selectedIndex === 2"
+      >
+        Save and Close
+      </button>
+      <button
+        (click)="create('Active')"
+        cnh-button
+        class="footer-button"
+        [disabled]="saving"
+        *ngIf="isSaveButtonsVisible"
+      >
+        Save and Activate
+      </button>
+      <button
+        (click)="isProfilesSetup ? create('Draft', 'proceed') : proceed()"
+        class="footer-button"
+        *ngIf="isProceedBtnVisible"
+        cnh-button
+        [disabled]="saving"
+      >
+        Proceed
+      </button>
+      <button
+        (click)="processSelectProfile(true)"
+        *ngIf="!isProfilesSetup && configurationStepper.selectedIndex === 2"
+        cnh-button
+        class="footer-button"
+        [disabled]="saving"
+      >
+        Set up Profiles
+      </button>
+    </div>
+  </cpm-footer>
+</div>
+
+<cnh-toast [baseZIndex]="2000" [preventOpenDuplicates]="true" key="create-configuration-msg" position="top-center">
+</cnh-toast>

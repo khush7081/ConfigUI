@@ -1,0 +1,77 @@
+<cnh-dialog class="product-item-error-dialog">
+  <div cnh-dialog-header>{{ headerMessage }}</div>
+  <div
+    class="cnh-body-2"
+    [style.height]="isProductItemNotFoundError && isConfigExistError ? '76vh' : '68vh'"
+    cnh-dialog-content
+  >
+    <ng-container *ngIf="isProductItemNotFoundError && !isConfigExistError">
+      <ng-container *ngTemplateOutlet="notFoundErrorTemplate"></ng-container>
+    </ng-container>
+
+    <ng-container *ngIf="isConfigExistError && !isProductItemNotFoundError">
+      <ng-container *ngTemplateOutlet="configAlreadyExistsTemplate"></ng-container>
+    </ng-container>
+
+    <p-accordion
+      class="w-full"
+      [multiple]="true"
+      [activeIndex]="[0, 1]"
+      *ngIf="isProductItemNotFoundError && isConfigExistError"
+    >
+      <p-accordionTab header="Conflict 1">
+        <ng-container *ngTemplateOutlet="notFoundErrorTemplate"></ng-container>
+      </p-accordionTab>
+      <p-accordionTab header="Conflict 2">
+        <ng-container *ngTemplateOutlet="configAlreadyExistsTemplate"></ng-container>
+      </p-accordionTab>
+    </p-accordion>
+    <br />
+    <ng-container *ngIf="isConflictExistError">
+      <label class="text-body2-medium body-message">
+        {{ conflictExistHeaderError }}
+      </label>
+      <ng-container
+        *ngTemplateOutlet="gridTemplate; context: { $implicit: data.data.conflictErrorList }"
+      ></ng-container>
+      <label class="text-body2-medium body-message">
+        {{ conflictExistFooterError }}
+      </label>
+    </ng-container>
+  </div>
+  <div cnh-dialog-footer>
+    <button
+      cnh-button
+      [appCopyClipboard]="copyNotFoundErrors()"
+      *ngIf="isProductItemNotFoundError"
+      priority="secondary"
+      pTooltip="Copy not found {{ productType }}"
+    >
+      Copy {{ productType }}
+    </button>
+    <button cnh-button cnh-dialog-close priority="secondary">Close</button>
+    <button (click)="dialogRef.close(true)" cnh-button *ngIf="isConflictExistError">Continue</button>
+  </div>
+</cnh-dialog>
+
+<ng-template #gridTemplate let-rowData>
+  <cpm-ag-grid-template [gridConfig]="gridConfig" [rowData]="rowData" class="params-grid"></cpm-ag-grid-template>
+</ng-template>
+
+<ng-template #notFoundErrorTemplate>
+  <label class="text-body2-medium body-message"> {{ notFoundBodyMessage }} </label>
+  <div class="card-container">
+    <ng-container *ngFor="let item of data.data.notFoundErrorList">
+      <cnh-card [showHeader]="false" [showFooter]="false" class="card-s-size">
+        {{ item.name.length > 19 ? (item.name | slice: 0:19) + '...' : item.name }}</cnh-card
+      >
+    </ng-container>
+  </div>
+</ng-template>
+
+<ng-template #configAlreadyExistsTemplate>
+  <label class="text-body2-medium body-message"> {{ alreadyExistBodyMessage }} </label>
+  <ng-container
+    *ngTemplateOutlet="gridTemplate; context: { $implicit: data.data.alreadyExistsErrorList }"
+  ></ng-container>
+</ng-template>

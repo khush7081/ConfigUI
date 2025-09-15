@@ -1,0 +1,39 @@
+<ng-container *ngIf="control && control.invalid && control.dirty">
+  <small *ngIf="control.errors?.duplicateName" class="p-error">This value should not be duplicate. </small>
+  <small *ngIf="control.errors?.required" class="p-error"> This field is mandatory. </small>
+  <small *ngIf="control.errors?.maxlength" class="p-error">
+    The maximum length for this field is {{ control.errors?.maxlength.requiredLength }} characters.
+  </small>
+  <small *ngIf="control.errors?.max" class="p-error">
+    The maximum value for this field is {{ control.errors?.max.max }}.
+  </small>
+  <small *ngIf="control.errors?.minlength" class="p-error">
+    The minimum length for this field is {{ control.errors?.minlength.requiredLength }} characters.
+  </small>
+  <small *ngIf="control.errors?.min" class="p-error">
+    The minimum value for this field is {{ control.errors?.min.min }}.
+  </small>
+  <small *ngIf="control.errors?.noWhitespace" class="p-error">
+    This field should contain words with underscores instead of spaces.
+  </small>
+  <small *ngIf="control.errors?.upperCase" class="p-error"> This field should contain words in uppercase. </small>
+  <small *ngIf="control.errors?.lowerCase" class="p-error"> Uppercase characters are not allowed. </small>
+  <small *ngIf="control.errors?.hexadecimal" class="p-error">
+    This field should be in hexadecimal format without '0x' prefix.
+  </small>
+  <small *ngIf="control.errors?.exactLength" class="p-error">
+    The length for this field should be {{ control.errors?.exactLength.requiredLength }} characters.
+  </small>
+  <small *ngIf="control.errors?.maxLengthWithoutSpaces" class="p-error">
+    The length for this field should be {{ control.errors?.maxLengthWithoutSpaces.maxLength }} characters.
+  </small>
+  <small *ngIf="control.errors?.pattern" class="p-error"> Special characters are not allowed. </small>
+  <small *ngIf="control.errors?.startWithWhiteSpace" class="p-error"> First character cannot be a space. </small>
+  <small *ngIf="control.errors?.minSoftwareVersionPattern" class="p-error">
+    Invalid minimum software version format.
+  </small>
+  <small *ngIf="control.errors?.invalidReportTypeForText" class="p-error">
+    Report Type should be "LAST" for value Type "Text”
+  </small>
+  <small *ngIf="control.errors?.forbiddenWord" class="p-error"> "yes" and "no" are not allowed. </small>
+</ng-container>

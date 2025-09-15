@@ -1,0 +1,15 @@
+<div class="link-cell-container">
+  {{ actionItem.label === '' ? '—' : actionItem.label }}
+  <button
+    *ngIf="actionItem.visible"
+    (click)="onActionClick($event, actionItem)"
+    [icon]="actionItem.iconName"
+    class="button-icon-only"
+    cnh-icon-button
+    priority="transparent"
+    size="sm"
+    [pTooltip]="actionItem.tooltip.text"
+    [tooltipPosition]="actionItem.tooltip.position || 'bottom'"
+    [positionLeft]="actionItem.tooltip.positionLeft || 0"
+  ></button>
+</div>

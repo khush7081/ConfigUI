@@ -1,0 +1,10 @@
+<input
+  [(ngModel)]="value"
+  [disabled]="options.disabled === true"
+  [pTooltip]="options.tooltip || ''"
+  [placeholder]="options.placeholder"
+  [tooltipPosition]="options.tooltipPosition || 'bottom'"
+  [tooltipStyleClass]="options.tooltipStyleClass || ''"
+  class="input-cell-renderer text-table"
+  [type]="options.type || 'text'"
+/>

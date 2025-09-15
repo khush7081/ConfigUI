@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+::ng-deep .parameters-step-tabs {
+  .cnh-tab-group-tabs {
+    padding: 0;
+    margin-bottom: 24px;
+  }
+}
+.loader {
+  height: 50%;
+}
+::ng-deep .empty-view {
+  padding-top: 48px;
+}
+.params-grid {
+  display: block;
+  height: calc(100vh - 410px);
+}
+.params-grid-readonly {
+  height: calc(100vh - 376px)
+}
+::ng-deep .input-search {
+  width: 100%;
+  .p-inputtext {
+    width: 100%;
+  }
+}
+.remove-confirm-dialog {
+  .cancel-button {
+    flex-grow: 1;
+  }
+}
+::ng-deep .toast-message-only {
+  .p-toast-footer {
+    display: none;
+  }
+}

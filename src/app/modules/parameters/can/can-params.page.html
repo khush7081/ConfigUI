@@ -1,0 +1,40 @@
+<div class="action-section">
+  <p-selectButton
+    (onChange)="onChange($event)"
+    [(ngModel)]="activeTab"
+    [options]="tabs"
+    optionLabel="header"
+  ></p-selectButton>
+  <div class="right-panel">
+    <cnh-input-search-container>
+      <input
+        [(ngModel)]="searchValue"
+        pInputText
+        [placeholder]="activeTab.path === 'templates' ? 'Search by name, description...': 'Search by parameter...'"
+        type="text"
+        class="right-panel__search-field"
+      />
+    </cnh-input-search-container>
+    <ng-container *appHasPermission="[permissions.CAN_PARAMETERS_TEMPLATES_CREATE]">
+      <button
+        *ngIf="activeTab.path === 'list'"
+        cnh-button
+        priority="secondary"
+        iconLeft="download"
+        class="right-panel__button"
+        (click)="importData()"
+      >
+        Import Data
+      </button>
+    </ng-container>
+    <button
+      *appHasPermission="[ activeTab.path ==='list' ? permissions.CAN_PARAMETERS_TEMPLATES_CREATE : permissions.TEMPLATES_CREATE]"
+      cnh-button
+      class="right-panel__button"
+      (click)="activeTab.path ==='list' ? createParameter() : createTemplate()"
+    >
+      {{ activeTab.path === 'list' ? 'Create Parameter' : 'Create Template' }}
+    </button>
+  </div>
+</div>
+<router-outlet></router-outlet>

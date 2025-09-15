@@ -1,0 +1,15 @@
+<form [formGroup]="form" class="general-info-form">
+  <div class="container" *ngIf=" form.value.parameters?.length > 0">
+    <div class="mb-2">
+      Parameters were identified from uploaded files. You can proceed to upload parameters to configuration or cancel to
+      close.
+    </div>
+    <div>
+      <cpm-ag-grid-template
+        [gridConfig]="paramsGridConfig"
+        [rowData]="form.value.parameters"
+        class="status-grid"
+      ></cpm-ag-grid-template>
+    </div>
+  </div>
+</form>

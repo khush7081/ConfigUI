@@ -1,0 +1,10 @@
+# Add files here to ignore them from prettier formatting
+
+/dist
+/coverage-report
+decorate-angular-cli.js
+package.json
+README.md
+
+# CI files
+azure-pipeline.yaml

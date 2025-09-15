@@ -1,0 +1,39 @@
+.template-form {
+  .flex-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    height: 75px;
+    padding: 0 32px 6px;
+    .icon {
+      margin-left: 4px;
+    }
+  }
+}
+.template-form-content {
+  padding: 0 32px;
+  .empty-view {
+    display: block;
+    padding-top: 95px
+  }
+  .params-grid {
+    display: block;
+    height: calc(100vh - 420px);
+    margin-top: 16px;
+  }
+  .params-grid-readonly {
+    height: calc(100vh - 368px);
+    margin-top: 16px;
+  }
+}
+
+.parameters-label {
+  margin-bottom: 16px;
+}
+
+.footer-button {
+  display: inline-block;
+  margin-left: 24px;
+}
+

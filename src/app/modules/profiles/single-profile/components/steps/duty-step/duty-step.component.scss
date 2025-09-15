@@ -1,0 +1,63 @@
+.duty {
+  padding: 0 32px;
+  display: flex;
+
+  .selection {
+    height: fit-content;
+    width: 325px;
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    ::ng-deep.cnh-panel-menu {
+      width: 100%;
+    }
+  }
+  .content {
+    width: 100%;
+    .profile-settings {
+      .section-title {
+        margin-bottom: 24px;
+      }
+      .message {
+        margin: 12px 0 32px;
+      }
+      .form-field {
+        width: 25%;
+        margin: 16px 0 24px;
+        &__name {
+          margin-bottom: 8px;
+        }
+      }
+    }
+  }
+  .duty-area, .duty-area-readonly {
+    width: 100%;
+    ::ng-deep .empty-view {
+      padding-top: 48px;
+    }
+  }
+}
+
+::ng-deep.duty-form {
+  .line-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 0 20px;
+  }
+  .form-field {
+    display: block;
+    margin-bottom: 16px;
+    .p-inputnumber {
+      width: 100% !important;
+    }
+  }
+}
+
+::ng-deep .mr-20{
+  margin-right: 20px
+}
+
+::ng-deep .toast-message-only {
+  .p-toast-footer {
+    display: none;
+  }
+}

@@ -1,0 +1,13 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  .cell-content {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: break-spaces;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}

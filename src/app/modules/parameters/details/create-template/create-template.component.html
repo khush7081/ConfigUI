@@ -1,0 +1,17 @@
+<div class="main-container">
+  <section class="title-section">
+    <p-breadcrumb [model]="breadcrumbs" class="breadcrumbs"></p-breadcrumb>
+    <div class="text-h1">Create New Template</div>
+  </section>
+  <div class="main-content">
+    <cpm-template-form [templateForm]="templateForm" [type]="currentParameterTypeName"></cpm-template-form>
+  </div>
+</div>
+<cpm-footer class="footer">
+  <div rightContainer>
+    <button (click)="onCreateTemplateCancel()" cnh-button priority="secondary">Cancel</button>
+    <button (click)="saveNewTemplate()" class="footer-button" cnh-button priority="primary">Save Template</button>
+  </div>
+</cpm-footer>
+
+<cnh-toast position="top-center" key="template-toast"></cnh-toast>

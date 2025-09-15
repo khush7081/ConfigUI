@@ -1,0 +1,141 @@
+.parameter-form {
+  justify-content: space-between;
+  .edit-block {
+    width: 50%;
+    .form-field {
+      margin-bottom: 24px;
+    }
+    .general-info {
+      margin-bottom: 32px;
+      .checkbox-block {
+        display: grid;
+        grid-template-rows: repeat(2, 1fr);
+        grid-auto-flow: column;
+        grid-gap: 16px 0;
+        padding: 18px 16px;
+        background: var(--grey-100);
+      }
+      .checkbox-block-full-width {
+        display: flex;
+        .checkbox-item {
+          padding-right: 32px;
+        }
+      }
+    }
+    .section-title {
+      margin-bottom: 24px;
+    }
+    .fields-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-gap: 0 20px;
+      .sep-row{
+        grid-column: 1 / -1;
+      }
+      ::ng-deep.p-inputnumber {
+        width: 100% !important;
+      }
+      ::ng-deep.field-inputswitch {
+        align-items: start;
+        padding-top: 30px;
+      }
+      .operand-trigger-checkbox {
+        align-items: start;
+        padding-top: 32px;
+      }
+    }
+    .fields-block {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-gap: 0 20px;
+    }
+    .fields-row-full-width {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-gap: 10px;
+    }
+    .technical-data {
+      .checkbox-block {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 16px;
+        margin-bottom: 24px;
+        background: var(--grey-100);
+        ::ng-deep.cnh-form-field-wrapper {
+          margin: 0;
+        }
+      }
+      ::ng-deep.p-toggleable-content {
+        padding-right: 24px;
+      }
+      .unit-codes-block {
+        display: grid;
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, 1fr);
+        grid-gap: 16px 20px;
+        padding-bottom: 4px;
+      }
+      .unit-codes-block_modal-mode {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .disabled-label {
+      color: var(--grey-400);
+    }
+  }
+  .param-pre-view {
+    width: 40%;
+    ::ng-deep.pre-view-container {
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+
+.parameter-form-modal {
+  .edit-block {
+    padding-right: 10px;
+    .general-info {
+      .checkbox-block {
+        grid-template-rows: repeat(3, 1fr);
+        &__complex {
+          display: grid;
+          grid-template-rows: repeat(2, 1fr);
+        }
+      }
+    }
+    .technical-data {
+      .checkbox-block {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(2, 1fr);
+      }
+      .unit-codes-block {
+        grid-template-rows: repeat(3, 1fr);
+      }
+    }
+    .fields-block {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .fields-row {
+      grid-template-columns: repeat(2, 1fr);
+      grid-gap: 0 20px;
+      .field-inputswitch {
+        padding: 0 0 30px;
+      }
+    }
+    .fields-row-full-width {
+      grid-template-columns: 100%;
+    }
+  }
+  .param-pre-view {
+    width: 50%;
+    padding-left: 10px;
+    ::ng-deep.horizontal-block-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-gap: 12px 0;
+    }
+  }
+}

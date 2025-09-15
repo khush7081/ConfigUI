@@ -1,0 +1,12 @@
+<div [class]="{ 'dropdown-cell-renderer': true, 'disabled-view': action.disabled }">
+  <p-dropdown
+    (onChange)="onChange($event)"
+    [ngModel]="initialCellValue"
+    [options]="action.options"
+    [placeholder]="action.placeholder"
+    appendTo="body"
+    optionLabel="label"
+    optionValue="value"
+    panelStyleClass="panel-options"
+  ></p-dropdown>
+</div>

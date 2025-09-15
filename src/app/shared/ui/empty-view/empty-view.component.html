@@ -1,0 +1,6 @@
+<div class="empty-view flex-column justify-content-center align-items-center">
+  <img [src]="imagePath" alt="Empty view" class="empty-view-image pb-4" />
+  <div class="empty-view-text text-h3">{{ labelText }}</div>
+  <div *ngIf="actionText" class="empty-view-text-action text-body2 pb-3">{{ actionText }}</div>
+  <ng-content></ng-content>
+</div>

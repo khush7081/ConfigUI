@@ -1,0 +1,28 @@
+<span
+  [pTooltip]="params.tooltip.text"
+  [tooltipDisabled]="!disabled"
+  [tooltipPosition]="params.tooltip.position || 'bottom'"
+>
+  <button
+    *ngIf="options?.visible"
+    (click)="onClick($event, 'ALL', true)"
+    cnh-button
+    priority="secondary"
+    size="sm"
+    [disabled]="disabled"
+    [cdkMenuTriggerFor]="options.menuItems ? menu : emptyRef"
+    [iconRight]="options.menuItems ? 'chevron-down' : undefined"
+  >
+    {{ options.label }}
+  </button>
+</span>
+<ng-template #menu>
+  <cnh-menu cdkMenu>
+    <ng-container *ngFor="let item of options.menuItems">
+      <button cnh-menu-item cdkMenuItem (click)="onClick($event, item.value)">
+        {{ item.label }}
+      </button>
+    </ng-container>
+  </cnh-menu>
+</ng-template>
+<ng-template #emptyRef></ng-template>

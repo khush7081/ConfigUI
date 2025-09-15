@@ -1,0 +1,37 @@
+<div class="profiles-step">
+  <div
+    *ngIf="
+      isVisibleInlineMessage &&
+      !(
+        this.generalInfoForm.getRawValue().deviceType === deviceTypes.PCM ||
+        this.generalInfoForm.getRawValue().deviceType === deviceTypes.PCMF
+      ) &&
+      (generalInfoForm.getRawValue().deviceType === deviceTypes.CM1X ||
+        (generalInfoForm.value.isUniversal && !isPCMXOrPCMRDevice))
+    "
+    class="profiles-step__message"
+  >
+    <cnh-inline-message
+      (close)="onCloseInlineMessage()"
+      [message]="inlineMessage"
+      mode="one-line"
+      showClose="true"
+      status="warning"
+    ></cnh-inline-message>
+  </div>
+  <div class="profiles-step__title cnh-body-1">Please select profiles you want to set up</div>
+  <div class="profiles-step__selection">
+    <cpm-profile-type
+      (profileChange)="selectProfileSetUp($event)"
+      *ngFor="let profile of form.value.profiles"
+      [checked]="profile.selected"
+      [icon]="profile.icon"
+      [disabled]="profile.disabled"
+      [inactive]="profile.inactive"
+      [tooltip]="profile.inactive && profile.tooltip"
+      [profileName]="profile.value"
+    >
+      {{ profile.label }}
+    </cpm-profile-type>
+  </div>
+</div>

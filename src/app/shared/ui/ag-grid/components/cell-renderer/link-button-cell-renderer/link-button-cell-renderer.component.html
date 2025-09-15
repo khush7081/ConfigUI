@@ -1,0 +1,12 @@
+<div>
+  <button
+    (click)="onActionClick($event, actionItem)"
+    class="link-button"
+    cnh-button
+    priority="transparent"
+    [pTooltip]="actionItem.tooltip.text"
+    [tooltipPosition]="actionItem.tooltip.position || 'bottom'"
+  >
+    {{ actionItem.label }}
+  </button>
+</div>

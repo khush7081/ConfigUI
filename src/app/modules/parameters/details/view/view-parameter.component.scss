@@ -1,0 +1,12 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px);
+  overflow-y: hidden;
+}
+.title {
+  padding-bottom: 24px;
+}
+.loader {
+  height: calc(100% - 76px);
+}

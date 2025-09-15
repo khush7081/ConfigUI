@@ -1,0 +1,7 @@
+<ng-container *ngIf="value !== undefined; else blank">
+  <div class="date">{{ value | date }}</div>
+  <div class="date">{{ value | date: 'mediumTime' }}</div>
+</ng-container>
+<ng-template #blank>
+  <div>—</div>
+</ng-template>
